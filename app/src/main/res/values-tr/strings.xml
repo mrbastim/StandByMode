@@ -227,4 +227,13 @@
     <string name="clock_accessory_position">Konum</string>
     <string name="clock_accessory_selected">Seçili</string>
     <string name="swap_clock_accessory">Yer değiştir</string>
+    <string name="about_version">Sürüm %1$s (%2$d)</string>
+    <string name="about_authors">Özgün yazar: emretenoz\nStandByMode değişiklikleri: mrbastim</string>
+    <string name="about_github">GitHub · StandByMode</string>
+    <string name="about_issues">Sorun bildir · GitHub Issues</string>
+    <string name="about_original">Özgün proje · emretenoz/StandBy-Android</string>
+    <string name="about_mit">MIT lisansı</string>
+    <string name="about_third_party">Üçüncü taraf lisansları ve bildirimleri</string>
+    <string name="about_close">Kapat</string>
+    <string name="about_license_scope">Bu liste, bu APK varyantının çözümlenen çalışma zamanı bağımlılıklarını, yayımlanan POM lisans bilgilerini ve JAR/AAR arşivlerindeki lisans ve bildirim dosyalarını kullanır. Küçültme sırasında kaldırılan kodu içerebilir. Derleme ve test araçları hariçtir. Arşivlerde özgün projenin bildirimleri eksik olabilir; bu, kaynak kodunun eksiksiz bir lisans denetimi değildir. Lisans metinleri özgün dilinde gösterilir.</string>
 </resources>

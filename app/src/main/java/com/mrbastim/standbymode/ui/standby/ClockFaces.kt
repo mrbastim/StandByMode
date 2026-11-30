@@ -15,14 +15,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -41,6 +44,7 @@ import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.StandBySettings
+import com.mrbastim.standbymode.data.settings.StandByThemeId
 import com.mrbastim.standbymode.R
 import com.mrbastim.standbymode.system.NextAlarmState
 import com.mrbastim.standbymode.ui.localizedLabel
@@ -79,34 +83,57 @@ fun FullClockPage(
         if (settings.clockAccessory == ClockAccessory.NONE) {
             ClockFaceContent(settings, Modifier.fillMaxSize())
         } else {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val toolFraction = (212f / maxWidth.value).coerceIn(0.35f, 0.48f)
-                val clock: @Composable (Modifier) -> Unit = { area ->
-                    ClockFaceContent(settings, area)
-                }
-                val tool: @Composable (Modifier) -> Unit = { area ->
-                    Box(area, contentAlignment = Alignment.Center) {
-                        when (settings.clockAccessory) {
-                            ClockAccessory.NONE -> Unit
-                            ClockAccessory.NEXT_ALARM -> AlarmCountdownCard(nextAlarm, !LocalAmbientMode.current, Modifier.fillMaxWidth())
-                            ClockAccessory.TIMER -> LocalTimerCard(TimerMode.TIMER, Modifier.fillMaxSize(), hideControls = LocalAmbientMode.current)
-                            ClockAccessory.POMODORO -> LocalTimerCard(TimerMode.POMODORO, Modifier.fillMaxSize(), hideControls = LocalAmbientMode.current)
-                            ClockAccessory.STOPWATCH -> LocalTimerCard(TimerMode.STOPWATCH, Modifier.fillMaxSize(), hideControls = LocalAmbientMode.current)
+            val theme = LocalStandByTheme.current
+            val splitTheme = if (theme.id == StandByThemeId.CLASSIC) theme.copy(
+                clockSecondary = Color(0xFF9D9990),
+                accent = Color(0xFFDCB17C),
+                separator = Color(0xFF222222),
+            ) else theme
+            CompositionLocalProvider(LocalStandByTheme provides splitTheme) {
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val clockWeight = 0.65f
+                    val toolWeight = 1f - clockWeight
+                    val availableWidth = (maxWidth.value - 1f).coerceAtLeast(0f)
+                    val heightScale = maxHeight.value / 178f
+                    val clockScale = min(availableWidth * clockWeight / 200f, heightScale)
+                    val toolScale = min(availableWidth * toolWeight / 200f, heightScale)
+                    val ambient = LocalAmbientMode.current
+                    val clock: @Composable (Modifier) -> Unit = { area ->
+                        if (settings.clockFace == ClockFace.DIGITAL) {
+                            DigitalClockFace(settings, area, clockScale)
+                        } else {
+                            ClockFaceContent(settings, area)
                         }
                     }
-                }
-                val divider: @Composable () -> Unit = {
-                    Box(Modifier.fillMaxHeight(0.68f).width(1.dp).background(LocalStandByTheme.current.separator))
-                }
-                Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                    if (settings.clockAccessorySide == ClockAccessorySide.LEFT) {
-                        tool(Modifier.weight(toolFraction).fillMaxHeight())
-                        divider()
-                        clock(Modifier.weight(1f - toolFraction).fillMaxHeight())
-                    } else {
-                        clock(Modifier.weight(1f - toolFraction).fillMaxHeight())
-                        divider()
-                        tool(Modifier.weight(toolFraction).fillMaxHeight())
+                    val tool: @Composable (Modifier) -> Unit = { area ->
+                        Box(area, contentAlignment = Alignment.Center) {
+                            when (settings.clockAccessory) {
+                                ClockAccessory.NONE -> Unit
+                                ClockAccessory.NEXT_ALARM -> AlarmCountdownCard(nextAlarm, !LocalAmbientMode.current, Modifier.fillMaxWidth())
+                                ClockAccessory.TIMER, ClockAccessory.POMODORO, ClockAccessory.STOPWATCH -> {
+                                    val mode = when (settings.clockAccessory) {
+                                        ClockAccessory.TIMER -> TimerMode.TIMER
+                                        ClockAccessory.POMODORO -> TimerMode.POMODORO
+                                        else -> TimerMode.STOPWATCH
+                                    }
+                                    LocalTimerCard(mode, Modifier.fillMaxSize(), hideControls = ambient, clockScale = toolScale)
+                                }
+                            }
+                        }
+                    }
+                    val divider: @Composable () -> Unit = {
+                        Box(Modifier.height((142f * min(availableWidth / 400f, heightScale)).dp).width(1.dp).background(splitTheme.separator))
+                    }
+                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+                        if (settings.clockAccessorySide == ClockAccessorySide.LEFT) {
+                            tool(Modifier.weight(toolWeight).fillMaxHeight())
+                            divider()
+                            clock(Modifier.weight(clockWeight).fillMaxHeight())
+                        } else {
+                            clock(Modifier.weight(clockWeight).fillMaxHeight())
+                            divider()
+                            tool(Modifier.weight(toolWeight).fillMaxHeight())
+                        }
                     }
                 }
             }
@@ -205,13 +232,18 @@ fun ClockFaceContent(settings: StandBySettings, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DigitalClockFace(settings: StandBySettings, modifier: Modifier) {
+private fun DigitalClockFace(settings: StandBySettings, modifier: Modifier, clockScale: Float? = null) {
     val now = rememberStandByTime(settings.showSeconds)
     val theme = LocalStandByTheme.current
     val typography = resolveTypography(settings, ClockFace.DIGITAL)
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val size = min(maxHeight.value * 0.48f, maxWidth.value * 0.205f).sp
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val baseSize = clockScale?.let { if (settings.showSeconds) 38f * it else 53f * it }
+            ?: min(maxHeight.value * 0.48f, maxWidth.value * 0.205f)
+        val size = baseSize.sp
+        Column(
+            modifier = Modifier.offset(y = (-13f * (clockScale ?: 0f)).dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Text(
                 text = formatTime(now, settings),
                 modifier = Modifier.fillMaxWidth(),
@@ -225,7 +257,7 @@ private fun DigitalClockFace(settings: StandBySettings, modifier: Modifier) {
                 maxLines = 1,
                 style = tabularStyle,
             )
-            ClockDate(settings, now)
+            ClockDate(settings, now, clockScale = clockScale)
         }
     }
 }
@@ -482,19 +514,23 @@ private fun ClockDate(
     settings: StandBySettings,
     time: LocalDateTime,
     alignment: Alignment.Horizontal = Alignment.CenterHorizontally,
+    clockScale: Float? = null,
 ) {
     if (!settings.showDate) return
     val theme = LocalStandByTheme.current
-    Spacer(Modifier.height(8.dp))
+    val locale = Locale.getDefault()
+    val pattern = if (clockScale != null && locale.language == "ru") {
+        "d MMMM, EEEE"
+    } else {
+        android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd")
+    }
+    Spacer(Modifier.height((clockScale?.let { 5f * it } ?: 8f).dp))
     Text(
-        text = time.format(DateTimeFormatter.ofPattern(
-            android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEMMMMd"),
-            Locale.getDefault(),
-        )),
+        text = time.format(DateTimeFormatter.ofPattern(pattern, locale)),
         color = theme.clockSecondary,
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.Light,
+        fontFamily = if (clockScale == null) androidx.compose.ui.text.font.FontFamily.Serif else androidx.compose.ui.text.font.FontFamily.SansSerif,
+        fontSize = (clockScale?.let { 11f * it } ?: 20f).sp,
+        fontWeight = if (clockScale == null) FontWeight.Light else FontWeight.Normal,
         textAlign = when (alignment) {
             Alignment.End -> TextAlign.End
             Alignment.Start -> TextAlign.Start
