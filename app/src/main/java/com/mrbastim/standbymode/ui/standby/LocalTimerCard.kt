@@ -81,7 +81,7 @@ internal fun LocalTimerCard(
         TimerMode.POMODORO -> if (session.breakPhase) R.string.pomodoro_break else R.string.pomodoro_focus
         TimerMode.STOPWATCH -> R.string.widget_stopwatch
     })
-    val toolTitle = if (clockScale != null && mode == TimerMode.POMODORO) {
+    val toolTitle = if (mode == TimerMode.POMODORO) {
         stringResource(R.string.widget_pomodoro) + " · " + title
     } else title
     val value = timerText(session.displayedMillis(mode, now), mode != TimerMode.STOPWATCH)
@@ -138,8 +138,14 @@ internal fun LocalTimerCard(
     if (clockScale != null) {
         val extraRingSpacing = if (mode == TimerMode.STOPWATCH) 0.dp else 10.dp
         BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-            val wraps = mode == TimerMode.TIMER && maxWidth < touchSize * 4 + spacing * 3
-            val controlsHeight = if (wraps) touchSize * 2 + spacing else touchSize
+            val buttonCount = if (mode == TimerMode.TIMER) 4 else 2
+            val columns = when {
+                maxWidth >= touchSize * buttonCount + spacing * (buttonCount - 1) -> buttonCount
+                maxWidth >= touchSize * 2 + spacing -> 2
+                else -> 1
+            }
+            val rows = (buttonCount + columns - 1) / columns
+            val controlsHeight = touchSize * rows + spacing * (rows - 1)
             val oldCenterOffset = maxOf(61f * clockScale, 54f).dp + extraRingSpacing
             val controlsTop = oldCenterOffset - (originalButtonSize.dp + touchSize - buttonSize.dp) / 2
             val shiftUp = if (hideControls) 0.dp else {
@@ -155,16 +161,11 @@ internal fun LocalTimerCard(
                 maxLines = 1,
             )
             if (mode != TimerMode.STOPWATCH) {
-                val track = if (theme.id == StandByThemeId.CLASSIC) Color(0xFF202020) else theme.separator
-                val progress = (session.displayedMillis(mode, now).toFloat() / session.durationMillis)
-                    .coerceIn(0f, 1f)
-                Canvas(Modifier.offset(y = (-2f * clockScale).dp - shiftUp).size((86f * clockScale).dp)) {
-                    val stroke = Stroke((3f * clockScale).dp.toPx(), cap = StrokeCap.Round)
-                    drawCircle(track, style = stroke)
-                    if (progress > 0f) {
-                        drawArc(theme.accent, -90f, 360f * progress, false, style = stroke)
-                    }
-                }
+                TimerProgressRing(
+                    session.displayedMillis(mode, now).toFloat() / session.durationMillis,
+                    Modifier.offset(y = (-2f * clockScale).dp - shiftUp).size((86f * clockScale).dp),
+                    (3f * clockScale).dp,
+                )
             }
             Text(
                 value,
@@ -180,74 +181,109 @@ internal fun LocalTimerCard(
             )
             if (!hideControls) {
                 val controlsOffset = controlsTop + controlsHeight / 2 - shiftUp
-                Box(Modifier.offset(y = controlsOffset)) { controls(if (wraps) 2 else Int.MAX_VALUE) }
+                Box(Modifier.offset(y = controlsOffset)) { controls(columns) }
             }
         }
     } else {
-        val adjustControls: @Composable () -> Unit = {
-            TimerControl(TimerIcon.MINUS, stringResource(R.string.timer_minus_minute),
-                enabled = canAdjust && session.durationMillis > 60_000L) {
-                store.update(mode) { current, _ -> current.adjustTimer(-1) }
-            }
-            TimerControl(TimerIcon.PLUS, stringResource(R.string.timer_plus_minute),
-                enabled = canAdjust && session.durationMillis < 10_800_000L) {
-                store.update(mode) { current, _ -> current.adjustTimer(1) }
-            }
-        }
-        val sessionControls: @Composable () -> Unit = {
-            TimerControl(
-                icon = when {
-                    finished && mode == TimerMode.POMODORO -> TimerIcon.NEXT
-                    running -> TimerIcon.PAUSE
-                    else -> TimerIcon.PLAY
-                },
-                label = primaryLabel,
-                primary = true,
-            ) { store.update(mode) { current, tick -> current.primaryAction(mode, tick) } }
-            TimerControl(TimerIcon.RESET, stringResource(R.string.timer_reset),
-                enabled = session.startedAtMillis >= 0L || session.accumulatedMillis > 0L || session.breakPhase) {
-                store.update(mode) { current, _ -> current.reset(mode) }
-            }
-        }
-
-        val label = if (finished) stringResource(R.string.timer_finished) else title
         BoxWithConstraints(
-            modifier = modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             contentAlignment = Alignment.Center,
         ) {
-            // Preserve the usual centered single row and 48dp touch targets. Only a
-            // narrow window falls back to two rows rather than clipping the buttons.
-            val twoRows = mode == TimerMode.TIMER && maxWidth < 198.dp
-            val fontScale = LocalDensity.current.fontScale
-            val desiredSize = if (compact) 24f else 46f
-            val fittedSize = minOf(desiredSize, maxWidth.value / (value.length * 0.64f * fontScale))
-                .coerceAtLeast(1f)
-            val arrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally)
-            Column(
-                Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-            ) {
-                Text(label, color = theme.secondary, fontSize = 14.sp, textAlign = TextAlign.Center)
-                Text(
-                    value, color = if (finished) theme.accent else theme.clockPrimary,
-                    fontSize = fittedSize.sp, fontWeight = FontWeight.Light,
-                    style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1,
-                )
-                if (hideControls) {
-                    Spacer(Modifier.height(if (twoRows) 98.dp else 48.dp))
-                } else if (twoRows) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(horizontalArrangement = arrangement) { adjustControls() }
-                        Row(horizontalArrangement = arrangement) { sessionControls() }
+            val scale = minOf(maxWidth.value / 160f, maxHeight.value / 148f)
+            val visualSize = (20f * scale).coerceIn(20f, 48f)
+            val target = maxOf(48f, visualSize).dp
+            val gap = 4.dp
+            // Equal widget slots keep titles/rings aligned even when only the timer needs two rows.
+            val buttonCount = 4
+            val columns = when {
+                maxWidth >= target * buttonCount + gap * (buttonCount - 1) -> buttonCount
+                maxWidth >= target * 2 + gap -> 2
+                else -> 1
+            }
+            val rows = (buttonCount + columns - 1) / columns
+            val controlsHeight = target * rows + gap * (rows - 1)
+            val labelSize = (8f * scale).coerceAtLeast(8f)
+            val labelHeight = with(LocalDensity.current) { (labelSize * 1.5f).sp.toDp() }
+            val contentGap = (8f * scale).dp
+            val ringSize = minOf(
+                (68f * scale).dp, maxWidth,
+                (maxHeight - controlsHeight - labelHeight - contentGap * 2).coerceAtLeast(0.dp),
+            )
+            val widgetControls: @Composable () -> Unit = {
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                    maxItemsInEachRow = columns,
+                ) {
+                    if (mode == TimerMode.TIMER) {
+                        TimerControl(TimerIcon.MINUS, stringResource(R.string.timer_minus_minute),
+                            enabled = canAdjust && session.durationMillis > 60_000L,
+                            visualSize = visualSize) {
+                            store.update(mode) { current, _ -> current.adjustTimer(-1) }
+                        }
+                        TimerControl(TimerIcon.PLUS, stringResource(R.string.timer_plus_minute),
+                            enabled = canAdjust && session.durationMillis < 10_800_000L,
+                            visualSize = visualSize) {
+                            store.update(mode) { current, _ -> current.adjustTimer(1) }
+                        }
                     }
-                } else {
-                    Row(horizontalArrangement = arrangement, verticalAlignment = Alignment.CenterVertically) {
-                        if (mode == TimerMode.TIMER) adjustControls()
-                        sessionControls()
+                    TimerControl(
+                        icon = when {
+                            finished && mode == TimerMode.POMODORO -> TimerIcon.NEXT
+                            running -> TimerIcon.PAUSE
+                            else -> TimerIcon.PLAY
+                        }, label = primaryLabel, primary = true, visualSize = visualSize,
+                    ) { store.update(mode) { current, tick -> current.primaryAction(mode, tick) } }
+                    TimerControl(TimerIcon.RESET, stringResource(R.string.timer_reset),
+                        enabled = session.startedAtMillis >= 0L || session.accumulatedMillis > 0L || session.breakPhase,
+                        visualSize = visualSize) {
+                        store.update(mode) { current, _ -> current.reset(mode) }
                     }
                 }
             }
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.height(labelHeight).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    FittedWorldText(label.uppercase(Locale.getDefault()), labelSize, theme.secondary,
+                        TextStyle(letterSpacing = (1.1f * scale).sp))
+                }
+                Spacer(Modifier.height(contentGap))
+                Box(Modifier.size(ringSize), contentAlignment = Alignment.Center) {
+                    if (mode != TimerMode.STOPWATCH) {
+                        TimerProgressRing(
+                            session.displayedMillis(mode, now).toFloat() / session.durationMillis,
+                            Modifier.size(ringSize), (2f * scale).dp,
+                        )
+                    }
+                    val desired = if (mode == TimerMode.STOPWATCH) 27f else 20f
+                    // Ring diameter bounds both width and height, including large system fonts.
+                    val textSize = minOf(desired * scale, ringSize.value * 0.3f / LocalDensity.current.fontScale)
+                    FittedWorldText(value, textSize, if (finished) theme.accent else theme.clockPrimary,
+                        TextStyle(fontFeatureSettings = "tnum", fontWeight = FontWeight.Light))
+                }
+                Spacer(Modifier.height(contentGap))
+                Box(Modifier.height(controlsHeight).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                    if (!hideControls) widgetControls()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimerProgressRing(progress: Float, modifier: Modifier, strokeWidth: androidx.compose.ui.unit.Dp) {
+    val theme = LocalStandByTheme.current
+    val accent = if (theme.id == StandByThemeId.CLASSIC) Color(0xFFDCB17C) else theme.accent
+    val track = if (theme.id == StandByThemeId.CLASSIC) Color(0xFF202020) else theme.separator
+    Canvas(modifier) {
+        val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round)
+        // Inset half the stroke so the ring stays inside its allocated bounds.
+        val inset = stroke.width / 2
+        val arcSize = androidx.compose.ui.geometry.Size(size.width - stroke.width, size.height - stroke.width)
+        drawArc(track, -90f, 360f, false, topLeft = Offset(inset, inset), size = arcSize, style = stroke)
+        if (progress > 0f) {
+            drawArc(accent, -90f, 360f * progress.coerceIn(0f, 1f), false,
+                topLeft = Offset(inset, inset), size = arcSize, style = stroke)
         }
     }
 }
