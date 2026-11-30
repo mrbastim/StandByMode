@@ -101,12 +101,19 @@ fun SettingsScreen(
     onPreview: () -> Unit,
     onOpenScreenSaverSettings: () -> Unit,
 ) {
+    var protectionExpanded by rememberSaveable { mutableStateOf(false) }
+    val settingsScrollState = rememberScrollState()
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    if (showAbout) {
+        AboutScreen(onBack = { showAbout = false })
+        return
+    }
     val context = LocalContext.current
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(settingsScrollState)
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 24.dp),
@@ -130,7 +137,6 @@ fun SettingsScreen(
                 onAutomaticModeChanged,
             )
             SettingsSection(stringResource(R.string.protection_section))
-            var protectionExpanded by rememberSaveable { mutableStateOf(false) }
             TextButton(onClick = { protectionExpanded = !protectionExpanded }) {
                 Text(stringResource(if (protectionExpanded) R.string.protection_collapse else R.string.protection_expand))
             }
@@ -290,15 +296,26 @@ fun SettingsScreen(
                 Text(stringResource(R.string.open_screen_saver_settings))
             }
 
-            SettingsSection(stringResource(R.string.section_about))
-            AboutSection()
             Text(
                 stringResource(R.string.background_launch_explanation),
-                modifier = Modifier.padding(vertical = 12.dp),
+                modifier = Modifier.padding(top = 12.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
             )
+            HorizontalDivider(Modifier.padding(vertical = 24.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { showAbout = true }
+                    .heightIn(min = 64.dp),
+            ) {
+                Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.about_version, com.mrbastim.standbymode.BuildConfig.VERSION_NAME,
+                        com.mrbastim.standbymode.BuildConfig.VERSION_CODE),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
