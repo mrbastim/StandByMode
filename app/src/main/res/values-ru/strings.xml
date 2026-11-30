@@ -229,4 +229,13 @@
     <string name="clock_accessory_position">Расположение</string>
     <string name="clock_accessory_selected">Выбрано</string>
     <string name="swap_clock_accessory">Поменять местами</string>
+    <string name="about_version">Версия %1$s (%2$d)</string>
+    <string name="about_authors">Автор оригинала: emretenoz\nИзменения StandByMode: mrbastim</string>
+    <string name="about_github">GitHub · StandByMode</string>
+    <string name="about_issues">Сообщить об ошибке · GitHub Issues</string>
+    <string name="about_original">Оригинальный проект · emretenoz/StandBy-Android</string>
+    <string name="about_mit">Лицензия MIT</string>
+    <string name="about_third_party">Лицензии и уведомления зависимостей</string>
+    <string name="about_close">Закрыть</string>
+    <string name="about_license_scope">Список построен по разрешённым runtime-зависимостям этого варианта APK, лицензиям из опубликованных POM и файлам лицензий и уведомлений из JAR/AAR. Может включать код, удалённый оптимизацией. Инструменты сборки и тестирования исключены. Архивы могут не содержать уведомлений исходного проекта; это не полный аудит лицензий исходного кода. Тексты лицензий приведены на языке оригинала.</string>
 </resources>
