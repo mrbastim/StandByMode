@@ -239,4 +239,10 @@
     <string name="about_close">Закрыть</string>
     <string name="about_license_scope">Список построен по разрешённым runtime-зависимостям этого варианта APK, лицензиям из опубликованных POM и файлам лицензий и уведомлений из JAR/AAR. Может включать код, удалённый оптимизацией. Инструменты сборки и тестирования исключены. Архивы могут не содержать уведомлений исходного проекта; это не полный аудит лицензий исходного кода. Тексты лицензий приведены на языке оригинала.</string>
     <string name="world_clock_hour_short">ч</string>
+    <string name="about_back">Назад</string>
+    <string name="about_project">Проект</string>
+    <string name="about_licenses">Лицензии</string>
+    <string name="about_authors_heading">Авторы</string>
+    <string name="about_link_unavailable">Нет приложения для открытия этой ссылки.</string>
+    <string name="about_title">О приложении</string>
 </resources>

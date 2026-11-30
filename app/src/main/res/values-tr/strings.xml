@@ -237,4 +237,10 @@
     <string name="about_close">Kapat</string>
     <string name="about_license_scope">Bu liste, bu APK varyantının çözümlenen çalışma zamanı bağımlılıklarını, yayımlanan POM lisans bilgilerini ve JAR/AAR arşivlerindeki lisans ve bildirim dosyalarını kullanır. Küçültme sırasında kaldırılan kodu içerebilir. Derleme ve test araçları hariçtir. Arşivlerde özgün projenin bildirimleri eksik olabilir; bu, kaynak kodunun eksiksiz bir lisans denetimi değildir. Lisans metinleri özgün dilinde gösterilir.</string>
     <string name="world_clock_hour_short">sa</string>
+    <string name="about_back">Geri</string>
+    <string name="about_project">Proje</string>
+    <string name="about_licenses">Lisanslar</string>
+    <string name="about_authors_heading">Yazarlar</string>
+    <string name="about_link_unavailable">Bu bağlantıyı açacak uygulama bulunamadı.</string>
+    <string name="about_title">Hakkında</string>
 </resources>
