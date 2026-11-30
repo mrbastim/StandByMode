@@ -43,6 +43,11 @@ android {
     }
 
     buildTypes {
+        getByName("debug") {
+            if (providers.gradleProperty("standbyIsolatedDebug").orNull == "true") {
+                applicationIdSuffix = ".uitest"
+            }
+        }
         getByName("release") {
             if (releaseSigningConfig != null) {
                 signingConfig = releaseSigningConfig
