@@ -238,4 +238,5 @@
     <string name="about_third_party">Third-party licenses and notices</string>
     <string name="about_close">Close</string>
     <string name="about_license_scope">This list uses the resolved runtime dependencies for this APK variant, published POM license metadata and license/notice files found in JAR/AAR archives. It can include code removed by shrinking. Build and test tools are excluded. Archives may omit upstream notices; this is not a complete source-code license audit. License texts are shown in their original language.</string>
+    <string name="world_clock_hour_short">h</string>
 </resources>

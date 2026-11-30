@@ -396,38 +396,7 @@ private fun CompactChargingWidget(charging: ChargingState) {
 
 @Composable
 private fun CompactWorldClockWidget(settings: StandBySettings) {
-    val local = rememberStandByTime(settings.showSeconds)
-    val context = LocalContext.current
-    val secondary = local.atZone(ZoneId.systemDefault())
-        .withZoneSameInstant(ZoneId.of(settings.worldClockZone.zoneId))
-        .toLocalDateTime()
-    val theme = LocalStandByTheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 22.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            context.localizedLabel(settings.worldClockZone).uppercase(Locale.getDefault()),
-            color = theme.secondary,
-            fontSize = 12.sp,
-            letterSpacing = 2.sp,
-        )
-        Text(
-            secondary.format(DateTimeFormatter.ofPattern(if (settings.use24HourClock) "HH:mm" else "h:mm")),
-            color = theme.clockPrimary,
-            fontSize = 62.sp,
-            lineHeight = 66.sp,
-            fontWeight = FontWeight.Thin,
-            style = TextStyle(fontFeatureSettings = "tnum"),
-        )
-        Text(
-            secondary.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())),
-            color = theme.secondary,
-            fontSize = 15.sp,
-        )
-    }
+    WorldClockContent(settings, Modifier.fillMaxSize(), singleZone = true)
 }
 
 @Composable
