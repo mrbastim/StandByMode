@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 148" width="480" height="444">
+<rect width="160" height="148" fill="#000"/>
+<g font-family="Roboto, Arial, sans-serif" text-anchor="middle">
+<text x="80" y="23" font-size="8" letter-spacing="1.1" fill="#96928a">POMODORO · РАБОТА</text>
+<circle cx="80" cy="72" r="34" stroke="#d8ae79" stroke-width="2" fill="none"/>
+<text x="80" y="79" font-size="20" fill="#f1ede3">25:00</text></g>
+<circle cx="65" cy="125" r="10" fill="#f1ede3"/><path d="M63 121L69 125L63 129Z" fill="#000"/>
+<circle cx="95" cy="125" r="10" fill="#262626"/><path d="M92 121a5 5 0 1 1-1 6M92 118v4h4" fill="none" stroke="#96928a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

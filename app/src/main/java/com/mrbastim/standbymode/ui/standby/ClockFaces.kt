@@ -241,7 +241,6 @@ private fun DigitalClockFace(settings: StandBySettings, modifier: Modifier, cloc
             ?: min(maxHeight.value * 0.48f, maxWidth.value * 0.205f)
         val size = baseSize.sp
         Column(
-            modifier = Modifier.offset(y = (-13f * (clockScale ?: 0f)).dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -452,61 +451,7 @@ private fun OrbitClockFace(settings: StandBySettings, modifier: Modifier) {
 
 @Composable
 private fun WorldClockFace(settings: StandBySettings, modifier: Modifier) {
-    val local = rememberStandByTime(settings.showSeconds)
-    val context = LocalContext.current
-    val secondary = local.atZone(ZoneId.systemDefault())
-        .withZoneSameInstant(ZoneId.of(settings.worldClockZone.zoneId))
-        .toLocalDateTime()
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-    val numberSize = (maxWidth.value * (if (settings.showSeconds) 0.085f else 0.12f)).coerceAtMost(74f)
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        WorldTimeBlock(stringResource(R.string.local_time), local, settings, Alignment.Start, numberSize)
-        WorldTimeBlock(
-            context.localizedLabel(settings.worldClockZone).uppercase(Locale.getDefault()),
-            secondary,
-            settings,
-            Alignment.End,
-            numberSize,
-        )
-    }
-    }
-}
-
-@Composable
-private fun WorldTimeBlock(
-    city: String,
-    time: LocalDateTime,
-    settings: StandBySettings,
-    alignment: Alignment.Horizontal,
-    numberSize: Float,
-) {
-    val theme = LocalStandByTheme.current
-    val typography = resolveTypography(settings, ClockFace.WORLD)
-    Column(horizontalAlignment = alignment) {
-        Text(city, color = theme.secondary, fontSize = 13.sp, letterSpacing = 2.sp)
-        Text(
-            formatTime(time, settings),
-            color = theme.clockPrimary,
-            fontSize = numberSize.sp,
-            lineHeight = (numberSize + 4f).sp,
-            maxLines = 1,
-            fontWeight = FontWeight.Thin,
-            fontFamily = typography.family,
-            letterSpacing = typography.letterSpacing,
-            style = tabularStyle,
-        )
-        if (settings.showDate) {
-            Text(
-                time.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())),
-                color = theme.secondary,
-                fontSize = 17.sp,
-            )
-        }
-    }
+    WorldClockContent(settings, modifier)
 }
 
 @Composable
