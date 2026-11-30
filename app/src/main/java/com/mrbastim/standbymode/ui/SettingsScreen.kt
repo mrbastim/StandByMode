@@ -57,7 +57,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.mrbastim.standbymode.ui.theme.StandByTheme
 import com.mrbastim.standbymode.data.settings.StandBySettings
 import com.mrbastim.standbymode.system.ChargingState
-import com.mrbastim.standbymode.BuildConfig
 import com.mrbastim.standbymode.R
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockAccessory
@@ -292,7 +291,7 @@ fun SettingsScreen(
             }
 
             SettingsSection(stringResource(R.string.section_about))
-            InfoRow(stringResource(R.string.version), BuildConfig.VERSION_NAME)
+            AboutSection()
             Text(
                 stringResource(R.string.background_launch_explanation),
                 modifier = Modifier.padding(vertical = 12.dp),
