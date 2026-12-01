@@ -44,6 +44,10 @@ class AboutAssetsTest {
             assertTrue(version.contains("42"))
             assertTrue(localized.getString(R.string.about_mit).contains("MIT"))
             assertTrue(localized.getString(R.string.about_license_scope).isNotBlank())
+            val expectedProject = mapOf("en" to "Project", "ru" to "Проект", "tr" to "Proje")
+            org.junit.Assert.assertEquals(expectedProject[language], localized.getString(R.string.about_project))
+            listOf(R.string.about_back, R.string.about_authors_heading, R.string.about_licenses,
+                R.string.about_link_unavailable).forEach { assertTrue(localized.getString(it).isNotBlank()) }
         }
     }
 }
