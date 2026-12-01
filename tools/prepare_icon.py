@@ -1,15 +1,19 @@
 """Derive Android resources from the reviewed raster, without redrawing its artwork.
 
-Requires Pillow. Run from repository root: python tools/prepare_icon.py
+Requires Pillow. Run from repository root: python tools/prepare_icon.py /path/to/source.png
 """
 from pathlib import Path
 import math
+import argparse
 from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / 'app/src/main/res'
-DOC = ROOT / 'docs/design/about-and-icon'
-source = Image.open(DOC / 'approved-reference.png').convert('L')
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('source', type=Path, help='Local original icon artwork (not tracked in Git)')
+args = parser.parse_args()
+OUTPUT = ROOT / 'tools/output'
+source = Image.open(args.source).convert('L')
 # Exclude the presentation tile/rim, retaining clock endpoints and both hills.
 mask = Image.new('L', source.size)
 ImageDraw.Draw(mask).rectangle((180, 210, 1040, 1000), fill=255)
@@ -98,4 +102,5 @@ for i in range(3):
             pixels.append((*rgb,opacity))
         pic.putdata(pixels)
     canvas.alpha_composite(pic, (16+i*288,16))
-canvas.convert('RGB').save(DOC / 'icon-masks-preview.png')
+OUTPUT.mkdir(parents=True, exist_ok=True)
+canvas.convert('RGB').save(OUTPUT / 'icon-masks-preview.png')

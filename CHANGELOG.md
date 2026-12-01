@@ -119,4 +119,4 @@ All notable changes to StandByMode are documented here.
 
 ### Known installation limitation
 
-- Google Play Protect may block installation from a downloaded APK because music controls use notification-listener access. The signed development APK was installed and launched through Android Studio debugging on realme XT with Android 13.
+- Google Play Protect may block installation from a downloaded APK because music controls use notification-listener access.

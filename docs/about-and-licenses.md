@@ -1,4 +1,4 @@
-# About and license audit
+# About and licenses
 
 Settings has one version-labelled About entry. Its separate screen displays the APK's `BuildConfig.VERSION_NAME` and `VERSION_CODE`,
 the original author and fork author, the fork repository, its Issues, and the
@@ -30,19 +30,10 @@ Verified sources:
 - https://repo.maven.apache.org/maven2/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.pom
 - https://repo.maven.apache.org/maven2/com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom
 
-## Observed dependencies and limits
+## Scope and limitations
 
-Resolved runtime components include AndroidX, Kotlin stdlib 2.0.21,
-Kotlin Android extensions/parcelize runtimes 1.9.22, Coroutines 1.7.3,
-Okio 3.4.0, JetBrains annotations 23.0.0, and ListenableFuture 1.0.
-Debug additionally includes Compose tooling. Every current POM license is
-Apache 2.0, including the verified inherited case above.
-The generated inventory has 105 components in debug and 98 in release,
-including metadata-only components.
+The generated inventory reflects the resolved runtime graph of each build. Debug builds may include additional tooling. Review the generated notices when dependencies change.
 
-No separate license/notice files were found in these published binary archives,
-including nested JARs. This does **not** establish that upstream source trees
-have no notices. No copyright notices were invented from artifact names.
 This audit covers Maven runtime metadata and distributed binary archives;
 it is not an exhaustive source-file or vendored-code audit. Platform fonts,
 Android system components and build/test tools are not bundled runtime libraries.
@@ -55,6 +46,4 @@ notices separately if packaging or dependencies change.
 ## Validation
 
 Run `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`.
-Verify that both APK variants contain the generated MIT and dependency license
-assets, that test tools are absent, and that release excludes debug Compose tooling.
-Check the About screen on a physical device, including screen-reader navigation.
+Verify that both APK variants contain the generated MIT and dependency license assets, and that release excludes debug-only tooling. Check About navigation and license dialogs on a physical device, including screen-reader navigation.

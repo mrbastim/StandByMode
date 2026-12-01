@@ -4,14 +4,7 @@
 
 ## Test stack and verification boundaries
 
-The app uses Kotlin 2.0.21, Compose, AGP 8.5.2, Gradle 8.7, JDK 17,
-compile/target SDK 35 and minSdk 28. Before this change, the project had only JUnit 4.13.2
-pure-logic tests; no DI, mocking, UI, screenshot or end-to-end harness was configured.
-
-JUnit4 is retained. Only Robolectric 4.14.1 was added for window, SensorManager and lifecycle
-simulation on API 28 and 35. This version works with the existing stack; production
-dependencies, AGP and the app version were not upgraded. A broad Hilt migration or new
-screenshot-testing system is unnecessary for the isolated display policy.
+The project uses JUnit 4 for pure Kotlin logic and Robolectric for Android window, sensor and lifecycle tests on API 28 and 35.
 
 - DisplayProtectionPolicyTest / AmbientLightFilterTest: plain JVM tests of phases,
   timers, bounds, setting changes, touch recovery, rapid lux changes, hysteresis,
