@@ -90,12 +90,15 @@ fun CalendarPage(
         val footerHeight = if (maxHeight >= 180.dp) 48.dp else 36.dp
         VerticalPager(
             state = pager,
-            modifier = Modifier.fillMaxSize().padding(bottom = footerHeight),
+            modifier = Modifier.fillMaxSize(),
         ) { page ->
             if (page == 1) {
+                // Preserve the original centered editorial face; only the month
+                // grid needs a dedicated footer reservation.
                 EditorialDate(today, locale)
             } else {
-                MonthCalendar(
+                Box(Modifier.fillMaxSize().padding(bottom = footerHeight)) {
+                    MonthCalendar(
                     month = month,
                     today = today,
                     locale = locale,
@@ -103,8 +106,9 @@ fun CalendarPage(
                     onBrowse = { delta ->
                         selectedMonthText = browseCalendarMonth(selectedMonth, today, delta)?.toString()
                     },
-                    onToday = { selectedMonthText = null },
-                )
+                        onToday = { selectedMonthText = null },
+                    )
+                }
             }
         }
 
@@ -202,12 +206,18 @@ private fun MonthCalendar(
                         ) else Modifier),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = monthTitle,
-                        modifier = Modifier.semantics { heading() },
-                        color = theme.primary, fontSize = titleSize, fontWeight = FontWeight.Medium,
-                        textAlign = TextAlign.Center, maxLines = 1,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = monthTitle,
+                            modifier = Modifier.semantics { heading() },
+                            color = theme.primary, fontSize = titleSize, fontWeight = FontWeight.Medium,
+                            textAlign = TextAlign.Center, maxLines = 1,
+                        )
+                        if (canReturnToToday) {
+                            Text(todayLabel, color = theme.secondary,
+                                fontSize = (10f / fontScale).sp, maxLines = 1)
+                        }
+                    }
                 }
                 if (!ambient) {
                     CalendarNavigationButton("›", stringResource(R.string.calendar_next_month)) { onBrowse(1) }
