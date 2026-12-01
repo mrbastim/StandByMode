@@ -245,8 +245,6 @@
     <string name="about_authors_heading">Авторы</string>
     <string name="about_link_unavailable">Нет приложения для открытия этой ссылки.</string>
     <string name="about_title">О приложении</string>
-    <string name="calendar_show_month">Календарь на месяц</string>
-    <string name="calendar_show_date">Крупная дата</string>
     <string name="calendar_previous_month">Предыдущий месяц</string>
     <string name="calendar_next_month">Следующий месяц</string>
     <string name="calendar_today">Сегодня</string>
