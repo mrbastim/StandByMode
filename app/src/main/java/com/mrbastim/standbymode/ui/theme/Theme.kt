@@ -13,6 +13,9 @@ private val StandByColors = darkColorScheme(
     surface = Color(0xFF0B0B0B),
     onSurface = Color(0xFFF4F1EA),
     surfaceVariant = Color(0xFF1A1A1A),
+    secondaryContainer = Color(0xFF252422),
+    onSecondaryContainer = Color(0xFFF4F1EA),
+    outline = Color(0xFF87847D),
     onSurfaceVariant = Color(0xFFB9B6AF),
 )
 
