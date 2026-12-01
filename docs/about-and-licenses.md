@@ -1,6 +1,6 @@
 # About and license audit
 
-Settings → About displays the APK's `BuildConfig.VERSION_NAME` and `VERSION_CODE`,
+Settings has one version-labelled About entry. Its separate screen displays the APK's `BuildConfig.VERSION_NAME` and `VERSION_CODE`,
 the original author and fork author, the fork repository, its Issues, and the
 original project. MIT and dependency licenses are selectable, scrollable text
 inside the APK and work without a network connection. Interface: EN/RU/TR;
