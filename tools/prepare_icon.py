@@ -86,26 +86,16 @@ for density, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144)
     folder = RES / f'mipmap-{density}'
     legacy(size).save(folder / 'ic_launcher.png')
     legacy(size, circular=True).save(folder / 'ic_launcher_round.png')
-canvas = Image.new('RGB', (1400, 450), (38, 38, 38))
-draw = ImageDraw.Draw(canvas)
-for i, (label, kind) in enumerate([('Approved source', 'source'), ('Adaptive rounded', 'rounded'),
-                                    ('Adaptive circle', 'circle'), ('Themed icon', 'theme')]):
-    x = 25 + i*350
-    draw.text((x, 20), label, fill='white')
-    if kind == 'source':
-        pic = Image.open(DOC / 'approved-reference.png').convert('RGBA').resize((320, 320))
-    else:
-        pic = visible.resize((320, 320))
-        m = Image.new('L', (320, 320))
-        md = ImageDraw.Draw(m)
-        if kind == 'rounded':
-            md.rounded_rectangle((0, 0, 319, 319), radius=70, fill=255)
-        else:
-            md.ellipse((0, 0, 319, 319), fill=255)
-        if kind == 'theme':
-            a = fg.getchannel('A').crop((180, 180, 900, 900)).resize((320, 320))
-            pic = Image.new('RGBA', (320, 320), (215, 225, 230))
-            pic.paste((35, 45, 50), (0, 0, 320, 320), a)
-        pic.putalpha(m)
-    canvas.paste(pic, (x, 65), pic)
-canvas.save(DOC / 'icon-masks-preview.png')
+# The current mask preview shows rounded, circular and themed icons.
+canvas = Image.new('RGBA', (864, 288), (38,38,38,255))
+for i in range(3):
+    pic = legacy(256, circular=i>0)
+    if i == 2:
+        pixels = []
+        for tone, _, _, opacity in pic.getdata():
+            rgb = [quantize(light*(1-tone/255)+dark*tone/255)
+                   for light, dark in zip((215,225,230),(35,45,50))]
+            pixels.append((*rgb,opacity))
+        pic.putdata(pixels)
+    canvas.alpha_composite(pic, (16+i*288,16))
+canvas.convert('RGB').save(DOC / 'icon-masks-preview.png')
