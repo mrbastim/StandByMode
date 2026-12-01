@@ -1,13 +1,13 @@
 # Timers and world clock verification
 
-Device: Realme XT, Android 13 / API 33, 1080×2340, density 420. Samsung Tab excluded at user request. Isolated debug application; main signed installation and its data retained.
+Manual verification: Android 13 / API 33, phone form factor.
 
 ## Automated checks
 
 - 112 Android unit tests passed, including DST winter/summer and repeated local hour, fractional and negative differences, midnight/date rollover and Russian date.
 - 13 release metadata/retry-script tests passed.
 - lintDebug passed: zero errors; five existing resource/plural warnings remain.
-- Isolated assembleDebug passed. PR does not change version properties; existing staged version bump retained locally and excluded.
+- assembleDebug passed.
 
 ## Real device checks
 
@@ -16,7 +16,7 @@ Device: Realme XT, Android 13 / API 33, 1080×2340, density 420. Samsung Tab exc
 - World Clock Ambient removes seconds. Timer-widget Ambient hides control buttons; same timer state retained.
 - Timer +/- one minute, start/pause/reset and stopwatch start/pause/reset exercised; paused values remained stable. Pomodoro visual/controls verified; phase-transition business logic covered by unit tests.
 - Full-clock accessories: Pomodoro right, timer left with seconds, stopwatch right in light theme.
-- Time and date form one centered block: UI bounds y=295…785, center y=540 on 1080px landscape screen. User approved final position.
+- Time and date form one centered block in landscape.
 - Narrow widgets: title/value/primary-control Y bounds match across timer and Pomodoro at 150% font. Timer adjustment row no longer shifts its ring upward. Touch targets observed at 126px = 48dp.
 
 ## Visual comparison
@@ -32,4 +32,4 @@ Approved standalone references: [World Clock](world-clock-redesign.svg), [timer 
 
 ## Limits
 
-DST verified with deterministic tests, without changing device date/time. EN/TR use Android localized date patterns; manual device locale remained Russian. No TalkBack session or tablet verification. No merge or release performed.
+DST verified with deterministic tests, without changing device date/time. EN/TR use Android localized date patterns; manual device locale remained Russian. TalkBack and tablet layouts were not verified in this test pass.
