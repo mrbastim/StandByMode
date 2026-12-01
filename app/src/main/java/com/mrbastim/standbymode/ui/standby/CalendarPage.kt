@@ -84,7 +84,7 @@ fun CalendarPage(
             Instant.ofEpochMilli(it).atZone(nextAlarm.zoneId).format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) {
         // Reserve the month footer even in Ambient so the calendar does not jump.
         val footerHeight = 48.dp
         VerticalPager(
