@@ -58,8 +58,7 @@ name alone does **not** create deployment restrictions or protect existing repos
 
 1. Open **Settings → Rules → Rulesets → Import a ruleset** and import
    [.github/dev-branch-ruleset.json](../.github/dev-branch-ruleset.json).
-   Keep it **Active** and target only `dev`. Only the GitHub user `mrbastim`
-   (ID `78547482`) can bypass restrictions on creating, updating, deleting or
+   Keep it **Active** and target only `dev`. Only the repository owner can bypass restrictions on creating, updating, deleting or
    force-pushing this branch. The bypass applies to direct pushes and PR merges.
 2. Create **Settings → Environments → release-signing**. Under **Deployment branches
    and tags**, select **Selected branches and tags**, allow branch `dev`, branch `main`
@@ -80,9 +79,6 @@ name alone does **not** create deployment restrictions or protect existing repos
 Keep the original keystore/passwords outside Git. Base64-encode it with
 `base64 -w 0 release-key.jks` on Linux, or
 `base64 < release-key.jks | tr -d '\n'` on macOS.
-
-These workflow changes take effect on `main` only after merging the PR.
-No stable release is created by this change.
 
 [GitHub branch protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches),
 [deployment environments](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments).
