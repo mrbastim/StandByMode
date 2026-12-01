@@ -243,8 +243,6 @@
     <string name="about_authors_heading">Yazarlar</string>
     <string name="about_link_unavailable">Bu bağlantıyı açacak uygulama bulunamadı.</string>
     <string name="about_title">Hakkında</string>
-    <string name="calendar_show_month">Ay takvimi</string>
-    <string name="calendar_show_date">Büyük tarih</string>
     <string name="calendar_previous_month">Önceki ay</string>
     <string name="calendar_next_month">Sonraki ay</string>
     <string name="calendar_today">Bugün</string>
