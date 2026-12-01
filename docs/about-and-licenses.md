@@ -55,4 +55,6 @@ notices separately if packaging or dependencies change.
 ## Validation
 
 Run `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`.
-Verify that both APK variants contain the generated MIT and dependency license assets, and that release excludes debug-only tooling. Check About navigation and license dialogs on a physical device, including screen-reader navigation.
+Verify that both APK variants contain the generated MIT and dependency license
+assets, that test tools are absent, and that release excludes debug Compose tooling.
+Check the About screen on a physical device, including screen-reader navigation.
