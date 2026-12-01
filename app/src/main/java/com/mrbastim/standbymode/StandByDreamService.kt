@@ -99,7 +99,9 @@ class StandByDreamService : DreamService(), LifecycleOwner, ViewModelStoreOwner,
             setViewTreeViewModelStoreOwner(this@StandByDreamService)
             setViewTreeSavedStateRegistryOwner(this@StandByDreamService)
             setContent {
-                val settings by settingsRepository.settings.collectAsState(StandBySettings())
+                // Do not render defaults before persisted settings arrive, particularly hidden alarms.
+                val loadedSettings: StandBySettings? by settingsRepository.settings.collectAsState(initial = null)
+                val settings = loadedSettings ?: return@setContent
                 val charging by chargingObserver.state.collectAsState(ChargingState())
                 val nextAlarm by nextAlarmObserver.state.collectAsState(NextAlarmState())
                 val weatherFlow = remember(settings.weatherEnabled, settings.worldClockZone) {

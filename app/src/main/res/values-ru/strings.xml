@@ -77,7 +77,7 @@
     <string name="show_seconds">Показывать секунды</string>
     <string name="show_date">Показывать дату</string>
     <string name="typography">Шрифт и стиль текста</string>
-    <string name="night_mode">Тема ночного режима</string>
+    <string name="night_mode">Ночной режим</string>
     <string name="night_mode_description">Переключает оформление на выбранную ночную тему.</string>
     <string name="burn_in_protection">Защита OLED от выгорания</string>
     <string name="burn_in_protection_description">Слегка сдвигает изображение раз в минуту, чтобы снизить риск выгорания.</string>
@@ -209,7 +209,7 @@
     <string name="display_group_behavior">Поведение экрана</string>
     <string name="display_group_anti_burn_in">Защита дисплея</string>
     <string name="show_next_alarm">Будильник в виджетах и календаре</string>
-    <string name="show_next_alarm_description">Скрывает карточку будильника и напоминание в календаре. Полноэкранные часы настраиваются отдельно.</string>
+    <string name="show_next_alarm_description">Показывает ближайший будильник в виджетах и календаре. Полноэкранные часы настраиваются отдельно.</string>
     <string name="clock_accessory">Рядом с часами</string>
     <string name="clock_accessory_none">Ничего</string>
     <string name="widget_timer">Таймер</string>
@@ -245,4 +245,9 @@
     <string name="about_authors_heading">Авторы</string>
     <string name="about_link_unavailable">Нет приложения для открытия этой ссылки.</string>
     <string name="about_title">О приложении</string>
+    <string name="calendar_show_month">Календарь на месяц</string>
+    <string name="calendar_show_date">Крупная дата</string>
+    <string name="calendar_previous_month">Предыдущий месяц</string>
+    <string name="calendar_next_month">Следующий месяц</string>
+    <string name="calendar_today">Сегодня</string>
 </resources>

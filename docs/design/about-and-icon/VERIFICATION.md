@@ -10,9 +10,9 @@ The original author and original project remain credited. MIT and third-party do
 
 `approved-reference.png` is the reviewed source. `tools/prepare_icon.py` extracts its clock and hills without redrawing them, removes the presentation tile/rim, maps luminance to white alpha and fits the result inside the adaptive safe circle. The adaptive background is black; the foreground has no baked-in mask. Monochrome aliases the alpha foreground. Rounded and circular legacy PNGs are provided for mdpi through xxxhdpi.
 
-[Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive) defines the 108dp canvas and central 66dp safe zone. The conversion targets a 31.8dp artwork radius, leaving margin within that zone. The bitmap asset is intentional to preserve the approved raster gradients.
+[Android adaptive icon guidance](https://developer.android.com/develop/ui/compose/system/icon_design_adaptive) defines the 108dp canvas and central 66dp safe zone. The foreground is now aligned to the clock-hand pivot rather than the whole illustration; the fitted radius is 31.6dp with interpolation margin. The clock and hills are preserved. The bitmap asset is intentional to preserve the approved raster gradients.
 
-![Source and mask previews](icon-masks-preview.png)
+![Rounded, circular and themed mask previews](icon-masks-preview.png)
 
 ## Automated checks
 
