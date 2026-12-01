@@ -32,8 +32,6 @@ Verified sources:
 
 ## Observed dependencies and limits
 
-The dev baseline was `ef585c24f36de119f073c3e612444c433a3a64b9`;
-main was `8f9990c181c97c2d3b86097ae3d4c1bfad14fde5`. No branch synchronization.
 Resolved runtime components include AndroidX, Kotlin stdlib 2.0.21,
 Kotlin Android extensions/parcelize runtimes 1.9.22, Coroutines 1.7.3,
 Okio 3.4.0, JetBrains annotations 23.0.0, and ListenableFuture 1.0.
@@ -56,11 +54,7 @@ notices separately if packaging or dependencies change.
 
 ## Validation
 
-- 109 Android unit tests passed, including three About/asset/localization tests.
-- 13 release metadata/CI helper tests passed.
-- `lintDebug`, `assembleDebug`, `assembleRelease` passed locally.
-- Lint: zero errors, five warnings (four existing plural candidates and the
-  previous version-label resource, now unused by the expanded About section).
-- Both final APKs contain MIT and dependency text assets byte-for-byte equal to
-  generated files. Test tools are absent; release excludes debug Compose tooling.
-- No physical-device About-screen interaction or screen-reader test was performed.
+Run `./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease`.
+Verify that both APK variants contain the generated MIT and dependency license
+assets, that test tools are absent, and that release excludes debug Compose tooling.
+Check the About screen on a physical device, including screen-reader navigation.
