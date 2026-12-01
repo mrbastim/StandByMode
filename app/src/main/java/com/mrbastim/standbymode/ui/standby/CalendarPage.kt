@@ -85,9 +85,8 @@ fun CalendarPage(
     }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // Keep content away from the footer in both states; hide navigation in
-        // Ambient without changing the layout or the saved alarm preference.
-        val footerHeight = if (maxHeight >= 180.dp) 48.dp else 36.dp
+        // Reserve the month footer even in Ambient so the calendar does not jump.
+        val footerHeight = 48.dp
         VerticalPager(
             state = pager,
             modifier = Modifier.fillMaxSize(),
@@ -99,13 +98,13 @@ fun CalendarPage(
             } else {
                 Box(Modifier.fillMaxSize().padding(bottom = footerHeight)) {
                     MonthCalendar(
-                    month = month,
-                    today = today,
-                    locale = locale,
-                    ambient = ambient,
-                    onBrowse = { delta ->
-                        selectedMonthText = browseCalendarMonth(selectedMonth, today, delta)?.toString()
-                    },
+                        month = month,
+                        today = today,
+                        locale = locale,
+                        ambient = ambient,
+                        onBrowse = { delta ->
+                            selectedMonthText = browseCalendarMonth(selectedMonth, today, delta)?.toString()
+                        },
                         onToday = { selectedMonthText = null },
                     )
                 }
