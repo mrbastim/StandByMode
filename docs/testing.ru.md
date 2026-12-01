@@ -28,25 +28,6 @@ AGP и версия приложения не обновлялись. Масшт
 DreamService не поднимает системную dream-сессию через DreamManager. Эти интеграции
 и физическая яркость проверяются отдельно на устройстве.
 
-## Результат проверки 15 ноября 2026
-
-- До изменений прошли testDebugUnitTest, lintDebug и assembleDebug.
-- Для итогового кода прошли testDebugUnitTest (включая Robolectric на API 28/35),
-  lintDebug, assembleDebug и assembleRelease с R8/resource shrinking.
-- Gradle sync и рендер Compose Preview настроек и StandBy завершились успешно.
-- git diff --check не обнаружил ошибок пробелов.
-- На момент автоматической проверки запущенных Android-устройств в Android Studio не было.
-  Проверки физической AMOLED-панели, системного запуска DreamService и реального пересоздания
-  Activity не выполнялись.
-- Позднее debug-билд установлен и запущен на realme RMX1921 через Android Studio.
-  Подтверждены пакет com.mrbastim.standbymode, versionCode 6 и отображение главного
-  экрана StandBy. Это базовая проверка установки и запуска, а не полная матрица
-  яркости, жизненного цикла и поведения физической панели.
-- Проверена конфигурация Android CI: push в main / pull_request,
-  команда testDebugUnitTest lintDebug assembleDebug assembleRelease, JDK 17.
-  Удалённые результаты GitHub Actions не подтверждены: gh отсутствует,
-  API GitHub недоступен через инструмент браузера. Публикация и удалённый запуск CI не выполнялись.
-
 ## Регрессионная проверка запуска release
 
 CI подписывает неподписанный minified release временным тестовым ключом и дважды запускает
