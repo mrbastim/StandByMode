@@ -3,6 +3,7 @@ package com.mrbastim.standbymode.ui.standby
 import android.text.format.DateFormat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -190,12 +192,23 @@ private fun MonthCalendar(
                 if (!ambient) {
                     CalendarNavigationButton("‹", stringResource(R.string.calendar_previous_month)) { onBrowse(-1) }
                 } else Box(Modifier.width(48.dp))
-                Text(
-                    text = monthTitle,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    color = theme.primary, fontSize = titleSize, fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center, maxLines = 1,
-                )
+                val canReturnToToday = !ambient && month != YearMonth.from(today)
+                Box(
+                    modifier = Modifier.weight(1f).height(48.dp)
+                        .then(if (canReturnToToday) Modifier.clickable(
+                            onClickLabel = todayLabel,
+                            role = Role.Button,
+                            onClick = onToday,
+                        ) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = monthTitle,
+                        modifier = Modifier.semantics { heading() },
+                        color = theme.primary, fontSize = titleSize, fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center, maxLines = 1,
+                    )
+                }
                 if (!ambient) {
                     CalendarNavigationButton("›", stringResource(R.string.calendar_next_month)) { onBrowse(1) }
                 } else Box(Modifier.width(48.dp))
