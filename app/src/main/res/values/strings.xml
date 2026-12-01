@@ -245,8 +245,6 @@
     <string name="about_authors_heading">Authors</string>
     <string name="about_link_unavailable">No app is available to open this link.</string>
     <string name="about_title">About</string>
-    <string name="calendar_show_month">Show month</string>
-    <string name="calendar_show_date">Show date</string>
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_today">Today</string>
