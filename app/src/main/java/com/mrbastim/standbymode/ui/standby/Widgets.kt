@@ -546,64 +546,6 @@ private fun weatherGlyph(kind: WeatherKind?, isDay: Boolean): String = when (kin
 }
 
 @Composable
-fun CalendarPage(nextAlarm: NextAlarmState = NextAlarmState()) {
-    val now = rememberStandByTime(showSeconds = false)
-    val theme = LocalStandByTheme.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val daySize = min(this.maxHeight.value * 0.52f, this.maxWidth.value * 0.24f).sp
-        val monthSize = (daySize.value * 0.3f).coerceIn(28f, 48f).sp
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = now.dayOfMonth.toString(),
-                color = theme.primary,
-                fontSize = daySize,
-                lineHeight = daySize,
-                fontWeight = FontWeight.Thin,
-                fontFamily = FontFamily.Serif,
-            )
-            Column(Modifier.padding(start = 24.dp)) {
-                Text(
-                    now.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())).uppercase(),
-                    color = theme.secondary,
-                    fontSize = 16.sp,
-                    letterSpacing = 2.4.sp,
-                )
-                Text(
-                    now.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())),
-                    color = theme.primary,
-                    fontSize = monthSize,
-                    fontWeight = FontWeight.Light,
-                    fontFamily = FontFamily.Serif,
-                )
-                Text(
-                    now.year.toString(),
-                    color = theme.secondary,
-                    fontSize = 18.sp,
-                    letterSpacing = 2.sp,
-                )
-            }
-        }
-        nextAlarm.futureTriggerAtMillis(System.currentTimeMillis())?.let { triggerAtMillis ->
-            val alarm = Instant.ofEpochMilli(triggerAtMillis).atZone(nextAlarm.zoneId)
-            Text(
-                text = stringResource(R.string.next_alarm) + "  " +
-                    alarm.format(DateTimeFormatter.ofPattern("EEE HH:mm", Locale.getDefault())),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-                color = theme.secondary,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
-            )
-        }
-    }
-}
-
-@Composable
 fun BatteryPage(settings: StandBySettings, charging: ChargingState) {
     BatteryVisual(settings, charging, Modifier.fillMaxSize(), compact = false)
 }
