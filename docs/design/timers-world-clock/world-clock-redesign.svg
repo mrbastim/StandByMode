@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 148" width="960" height="444">
-<rect width="320" height="148" fill="#000"/>
-<path d="M160 30V118" stroke="#262626" stroke-width="0.5"/>
-<g font-family="Roboto, Arial, sans-serif" text-anchor="middle">
-<g fill="#96928a" font-size="8" letter-spacing="1.4"><text x="80" y="43">МЕСТНОЕ</text><text x="240" y="43">ТОКИО · +6 Ч</text></g>
-<g fill="#f1ede3" font-size="35" font-weight="300"><text x="80" y="81">22:11</text><text x="240" y="81">04:11</text></g>
-<g fill="#96928a" font-size="9"><text x="80" y="102">30 ноября, пн</text><text x="240" y="102">1 декабря, вт</text></g>
-</g></svg>

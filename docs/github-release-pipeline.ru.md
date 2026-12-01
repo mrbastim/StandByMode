@@ -56,14 +56,12 @@ Release и dev используют один релизный ключ. Лока
 
 ## Обязательные настройки владельца (коммит YAML их не применяет)
 
-Текущее GitHub-подключение не имеет прав администрирования веток и environments
-(HTTP 403). Следующие настройки применяет владелец репозитория. Одно имя environment
+Следующие настройки применяет владелец репозитория. Одно имя environment
 в workflow **не** задаёт ограничения развёртывания и не защищает repository secrets.
 
 1. Откройте **Settings → Rules → Rulesets → Import a ruleset** и импортируйте
    [.github/dev-branch-ruleset.json](../.github/dev-branch-ruleset.json).
-   Оставьте **Active**, цель — только `dev`. Только аккаунт GitHub `mrbastim`
-   (ID `78547482`) может обойти ограничения на создание, обновление, удаление
+   Оставьте **Active**, цель — только `dev`. Только владелец репозитория может обойти ограничения на создание, обновление, удаление
    и force push ветки. Исключение действует для прямых push и слияния PR.
 2. Создайте **Settings → Environments → release-signing**. В **Deployment branches
    and tags** выберите **Selected branches and tags**: ветки `dev`, `main`
@@ -84,9 +82,6 @@ Release и dev используют один релизный ключ. Лока
 Храните исходный keystore и пароли вне Git. Кодирование base64 в Linux:
 `base64 -w 0 release-key.jks`; в macOS:
 `base64 < release-key.jks | tr -d '\n'`.
-
-В `main` изменения workflow попадут только после слияния PR.
-Это изменение не создаёт стабильный релиз.
 
 [Защита веток GitHub](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches),
 [deployment environments](https://docs.github.com/en/actions/concepts/workflows-and-actions/deployment-environments).

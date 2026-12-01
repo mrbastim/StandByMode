@@ -4,14 +4,7 @@
 
 ## Test stack and verification boundaries
 
-The app uses Kotlin 2.0.21, Compose, AGP 8.5.2, Gradle 8.7, JDK 17,
-compile/target SDK 35 and minSdk 28. Before this change, the project had only JUnit 4.13.2
-pure-logic tests; no DI, mocking, UI, screenshot or end-to-end harness was configured.
-
-JUnit4 is retained. Only Robolectric 4.14.1 was added for window, SensorManager and lifecycle
-simulation on API 28 and 35. This version works with the existing stack; production
-dependencies, AGP and the app version were not upgraded. A broad Hilt migration or new
-screenshot-testing system is unnecessary for the isolated display policy.
+The project uses JUnit 4 for pure Kotlin logic and Robolectric for Android window, sensor and lifecycle tests on API 28 and 35.
 
 - DisplayProtectionPolicyTest / AmbientLightFilterTest: plain JVM tests of phases,
   timers, bounds, setting changes, touch recovery, rapid lux changes, hysteresis,
@@ -27,25 +20,6 @@ screenshot-testing system is unnecessary for the isolated display policy.
 Simulating a fresh window does not replace real Compose Activity recreation. The
 DreamService lifecycle test does not create a system dream session through DreamManager.
 Those integrations and physical brightness require separate device testing.
-
-## Verification results: November 15, 2026
-
-- Before the changes, testDebugUnitTest, lintDebug and assembleDebug passed.
-- For the completed implementation, testDebugUnitTest (including Robolectric on API 28/35),
-  lintDebug, assembleDebug and assembleRelease with R8/resource shrinking passed.
-- Gradle sync and Settings/StandBy Compose Preview rendering succeeded.
-- git diff --check found no whitespace errors.
-- No Android devices were running in Android Studio during the automated verification.
-  Physical AMOLED behavior, system DreamService activation and real Activity recreation
-  were not tested.
-- Later, the debug build was installed and launched on a realme RMX1921 through Android Studio.
-  Package com.mrbastim.standbymode, versionCode 6 and the main StandBy screen were confirmed.
-  This is an installation/startup smoke check, not the complete brightness, lifecycle
-  or physical-panel test matrix.
-- Android CI configuration was checked: pushes to main / pull_request,
-  testDebugUnitTest lintDebug assembleDebug assembleRelease, JDK 17.
-  Remote GitHub Actions results were not confirmed: gh was unavailable and the browser
-  tool could not access the GitHub API. No publishing or remote CI run was performed.
 
 ## Release startup regression check
 

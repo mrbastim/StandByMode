@@ -4,14 +4,7 @@
 
 ## Тестовый стек и границы проверок
 
-Приложение использует Kotlin 2.0.21, Compose, AGP 8.5.2, Gradle 8.7, JDK 17,
-compile/target SDK 35, minSdk 28. До изменения были только JUnit 4.13.2 тесты чистой
-логики; DI, мокинг, UI-, screenshot- и end-to-end harness отсутствовали.
-
-Сохранён JUnit4; добавлен только Robolectric 4.14.1 для окон, SensorManager и lifecycle
-на API 28 и 35. Эта версия совместима с текущим стеком; зависимости production,
-AGP и версия приложения не обновлялись. Масштабная миграция на Hilt и новые системы
-скриншотных тестов не нужна для изолированной экранной политики.
+Для тестирования чистой Kotlin-логики используется JUnit 4, для проверок окон Android, датчиков и жизненного цикла — Robolectric на API 28 и 35.
 
 - DisplayProtectionPolicyTest / AmbientLightFilterTest: обычные JVM-тесты фаз,
   таймеров, диапазонов, смены настроек, восстановления после касаний, быстрых lux,
@@ -27,25 +20,6 @@ AGP и версия приложения не обновлялись. Масшт
 Симуляция нового окна не заменяет реальное пересоздание Compose Activity. Тест lifecycle
 DreamService не поднимает системную dream-сессию через DreamManager. Эти интеграции
 и физическая яркость проверяются отдельно на устройстве.
-
-## Результат проверки 15 ноября 2026
-
-- До изменений прошли testDebugUnitTest, lintDebug и assembleDebug.
-- Для итогового кода прошли testDebugUnitTest (включая Robolectric на API 28/35),
-  lintDebug, assembleDebug и assembleRelease с R8/resource shrinking.
-- Gradle sync и рендер Compose Preview настроек и StandBy завершились успешно.
-- git diff --check не обнаружил ошибок пробелов.
-- На момент автоматической проверки запущенных Android-устройств в Android Studio не было.
-  Проверки физической AMOLED-панели, системного запуска DreamService и реального пересоздания
-  Activity не выполнялись.
-- Позднее debug-билд установлен и запущен на realme RMX1921 через Android Studio.
-  Подтверждены пакет com.mrbastim.standbymode, versionCode 6 и отображение главного
-  экрана StandBy. Это базовая проверка установки и запуска, а не полная матрица
-  яркости, жизненного цикла и поведения физической панели.
-- Проверена конфигурация Android CI: push в main / pull_request,
-  команда testDebugUnitTest lintDebug assembleDebug assembleRelease, JDK 17.
-  Удалённые результаты GitHub Actions не подтверждены: gh отсутствует,
-  API GitHub недоступен через инструмент браузера. Публикация и удалённый запуск CI не выполнялись.
 
 ## Регрессионная проверка запуска release
 
