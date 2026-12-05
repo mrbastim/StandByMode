@@ -26,7 +26,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -35,6 +34,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -269,60 +271,33 @@ private fun SplitClockFace(settings: StandBySettings, modifier: Modifier) {
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         val size = min(maxHeight.value * 0.54f, maxWidth.value * 0.22f).sp
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SplitNumber(formatHour(now, settings), size.value.toInt(), settings, theme.clockPrimary)
-                Text(
-                    text = "·",
-                    color = theme.clockSecondary,
-                    fontSize = (size.value * 0.7f).sp,
-                    fontWeight = FontWeight.Thin,
-                )
-                SplitNumber(
-                    now.format(DateTimeFormatter.ofPattern("mm")),
-                    size.value.toInt(),
-                    settings,
-                    theme.clockSecondary,
-                )
-                if (settings.showSeconds) {
-                    Text(
-                        text = now.format(DateTimeFormatter.ofPattern("ss")),
-                        color = theme.clockSecondary,
-                        fontSize = (size.value * 0.32f).sp,
-                        fontFamily = typography.family,
-                        style = tabularStyle,
-                    )
-                }
-            }
+            Text(
+                text = buildAnnotatedString {
+                    append(formatHour(now, settings))
+                    withStyle(SpanStyle(color = theme.clockSecondary)) {
+                        append(":")
+                        append(now.format(DateTimeFormatter.ofPattern("mm")))
+                    }
+                    if (settings.showSeconds) {
+                        withStyle(SpanStyle(color = theme.clockSecondary, fontSize = (size.value * 0.32f).sp)) {
+                            append(":")
+                            append(now.format(DateTimeFormatter.ofPattern("ss")))
+                        }
+                    }
+                },
+                color = theme.clockPrimary,
+                fontSize = size,
+                lineHeight = size,
+                fontWeight = typography.weight,
+                fontFamily = typography.family,
+                letterSpacing = typography.letterSpacing,
+                maxLines = 1,
+                softWrap = false,
+                style = tabularStyle,
+            )
             ClockDate(settings, now)
         }
     }
-}
-
-@Composable
-private fun SplitNumber(
-    value: String,
-    size: Int,
-    settings: StandBySettings,
-    color: androidx.compose.ui.graphics.Color,
-) {
-    val typography = resolveTypography(settings, ClockFace.DIGITAL_SPLIT)
-    Text(
-        text = value,
-        modifier = Modifier.graphicsLayer(scaleX = typography.horizontalScale),
-        color = color,
-        fontSize = size.sp,
-        lineHeight = size.sp,
-        fontWeight = typography.weight,
-        fontFamily = typography.family,
-        letterSpacing = typography.letterSpacing,
-        style = tabularStyle,
-    )
 }
 
 @Composable
