@@ -4,6 +4,20 @@
 
 All notable changes to StandByMode are documented here.
 
+## 1.2.0
+
+### Added
+
+- Month calendar with a shortcut back to the current month and a persistent alarm-display preference.
+- Dedicated About screen with bundled license notices and a monochrome launcher icon.
+
+### Changed
+
+- Unified timer widgets and centered world-clock layout.
+- Refined calendar layout, settings actions and launcher artwork alignment.
+- Updated contributor documentation and removed temporary planning and verification reports.
+- Version name `1.2.0` and Android `versionCode 11`.
+
 ## 1.1.0 — StandByMode
 
 ### Breaking change
