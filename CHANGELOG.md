@@ -4,6 +4,18 @@
 
 All notable changes to StandByMode are documented here.
 
+## 1.2.1
+
+### Fixed
+
+- Compact Digital Split clock with a colon separator and natural digit proportions.
+- Preserve the daytime clock typography when switching to the night palette.
+
+### Changed
+
+- Refresh the English and Russian README galleries with corrected day and night clock screenshots.
+- Version name `1.2.1` and Android `versionCode 12`.
+
 ## 1.2.0
 
 ### Added
