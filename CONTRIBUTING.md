@@ -50,3 +50,7 @@ git switch main && git pull --ff-only &&
 Both README badges and download links follow the latest published stable release.
 
 See [amoled-protection.md](docs/amoled-protection.md) for architecture, [testing.md](docs/testing.md) for verification, and [github-release-pipeline.md](docs/github-release-pipeline.md) for publishing setup.
+
+## Documentation and public images
+
+Keep `docs/` limited to current user and technical documentation. Do not commit `docs/superpowers/`, `docs/design/`, intermediate mockups, icon source artwork, personal device information, one-off test reports, or agent logs. Keep temporary captures and reports outside the repository and attach review evidence to the PR. Only final public release/README images belong in `assets/screenshots/`. Use genuine app captures without personal data. Preserve existing ignore rules; do not force-add ignored artifacts. See [AGENTS.md](AGENTS.md) for repository instructions.

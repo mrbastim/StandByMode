@@ -31,6 +31,27 @@ Place your phone horizontally on a stand to see **clocks, music, a calendar, wea
 
 > **Upgrading from StandBy Extended 1.0.6 or earlier?** StandByMode 1.1.0 uses a new Android application ID (`com.mrbastim.standbymode`, previously `com.mrbastim.standby.extended`). Android installs it as a separate app, not an update. Existing settings are not migrated; both apps may coexist. StandByMode also remains independent of [StandBy-Android](https://github.com/emretenoz/StandBy-Android).
 
+## Screenshots
+
+English interface, dark themes. Tap an image to view it at full resolution.
+
+| Digital clock and timer | Analog clock |
+| --- | --- |
+| ![Digital clock with countdown timer](assets/screenshots/digital-timer.png) | ![Analog clock](assets/screenshots/analog.png) |
+| **Solar / Orbit** | **World Clock** |
+| ![Solar / Orbit clock](assets/screenshots/solar-orbit.png) | ![Local time and UTC World Clock](assets/screenshots/world-clock.png) |
+| **Calendar** | **Widgets and stopwatch** |
+| ![Monthly calendar](assets/screenshots/calendar.png) | ![Stopwatch and date widgets](assets/screenshots/widgets-stopwatch.png) |
+| **Night mode and Pomodoro** | |
+| ![Digital Split and Pomodoro in the night palette](assets/screenshots/night-pomodoro.png) | |
+
+<details>
+<summary>AMOLED Protection settings</summary>
+
+<img src="assets/screenshots/protection.png" alt="AMOLED Protection brightness and dimming settings" width="360">
+
+</details>
+
 ## 🚀 Get started
 
 1. **Install the app.** Download the APK above and open it on your phone. Android may ask you to allow installation from the chosen source.
