@@ -38,8 +38,8 @@ English interface, dark themes. Tap an image to view it at full resolution.
 | Digital clock and timer | Analog clock |
 | --- | --- |
 | ![Digital clock with countdown timer](assets/screenshots/digital-timer.png) | ![Analog clock](assets/screenshots/analog.png) |
-| **Solar / Orbit** | **World Clock** |
-| ![Solar / Orbit clock](assets/screenshots/solar-orbit.png) | ![Local time and UTC World Clock](assets/screenshots/world-clock.png) |
+| **Digital Split** | **World Clock** |
+| ![Compact Digital Split clock with Pomodoro](assets/screenshots/digital-split.png) | ![Local time and UTC World Clock](assets/screenshots/world-clock.png) |
 | **Calendar** | **Widgets and stopwatch** |
 | ![Monthly calendar](assets/screenshots/calendar.png) | ![Stopwatch and date widgets](assets/screenshots/widgets-stopwatch.png) |
 | **Night mode and Pomodoro** | |
