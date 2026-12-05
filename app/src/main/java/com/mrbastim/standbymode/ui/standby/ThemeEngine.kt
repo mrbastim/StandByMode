@@ -129,7 +129,8 @@ private fun classicTokens() = StandByThemeTokens(
 )
 
 fun resolveTypography(settings: StandBySettings, face: ClockFace): StandByTypography {
-    val themeId = resolveStandByTheme(settings).id
+    // Night mode changes the palette, not the clock's font or measured layout.
+    val themeId = resolveStandByTheme(settings.copy(nightMode = false)).id
     val selected = if (settings.typographyStyle != TypographyStyle.AUTO) {
         settings.typographyStyle
     } else {
