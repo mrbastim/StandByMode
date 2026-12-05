@@ -38,8 +38,8 @@
 | Цифровые часы и таймер | Аналоговые часы |
 | --- | --- |
 | ![Цифровые часы с таймером](assets/screenshots/digital-timer.png) | ![Аналоговые часы](assets/screenshots/analog.png) |
-| **Solar / Orbit** | **Мировые часы** |
-| ![Циферблат Solar / Orbit](assets/screenshots/solar-orbit.png) | ![Местное время и UTC](assets/screenshots/world-clock.png) |
+| **Digital Split** | **Мировые часы** |
+| ![Компактный Digital Split с Pomodoro](assets/screenshots/digital-split.png) | ![Местное время и UTC](assets/screenshots/world-clock.png) |
 | **Календарь** | **Виджеты и секундомер** |
 | ![Календарь на месяц](assets/screenshots/calendar.png) | ![Виджеты секундомера и даты](assets/screenshots/widgets-stopwatch.png) |
 | **Ночной режим и Pomodoro** | |
