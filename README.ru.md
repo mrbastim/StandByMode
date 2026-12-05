@@ -31,6 +31,27 @@
 
 > **Переход со StandBy Extended 1.0.6 или более ранней версии:** у StandByMode 1.1.0 новый идентификатор Android-приложения (`com.mrbastim.standbymode` вместо `com.mrbastim.standby.extended`). Android установит его как отдельное приложение, а не обновление. Настройки не переносятся; обе версии могут существовать одновременно. StandByMode также остаётся независимым от оригинального [StandBy-Android](https://github.com/emretenoz/StandBy-Android).
 
+## Скриншоты
+
+Английский интерфейс, тёмные темы. Нажмите на изображение, чтобы открыть его в полном разрешении.
+
+| Цифровые часы и таймер | Аналоговые часы |
+| --- | --- |
+| ![Цифровые часы с таймером](assets/screenshots/digital-timer.png) | ![Аналоговые часы](assets/screenshots/analog.png) |
+| **Digital Split** | **Мировые часы** |
+| ![Компактный Digital Split с Pomodoro](assets/screenshots/digital-split.png) | ![Местное время и UTC](assets/screenshots/world-clock.png) |
+| **Календарь** | **Виджеты и секундомер** |
+| ![Календарь на месяц](assets/screenshots/calendar.png) | ![Виджеты секундомера и даты](assets/screenshots/widgets-stopwatch.png) |
+| **Ночной режим и Pomodoro** | |
+| ![Digital Split и Pomodoro в ночной палитре](assets/screenshots/night-pomodoro.png) | |
+
+<details>
+<summary>Настройки AMOLED Protection</summary>
+
+<img src="assets/screenshots/protection.png" alt="Настройки яркости и затемнения AMOLED Protection" width="360">
+
+</details>
+
 ## 🚀 Начало работы
 
 1. **Установите приложение.** Скачайте APK по ссылке выше и откройте файл на телефоне. При установке Android может попросить разрешить установку из выбранного источника.
