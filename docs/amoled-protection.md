@@ -2,22 +2,9 @@
 
 [English](amoled-protection.md) | [Русский](amoled-protection.ru.md)
 
-## Previous implementation and scope
+## Overview
 
-Previously, Activity held the screen with FLAG_KEEP_SCREEN_ON and measured finite
-timeouts from mode activation. Touch did not restart that timer. DreamService always
-enabled isScreenBright, ignoring Keep Awake and Screen Timeout. Neither host set
-window brightness or changed global Android brightness. There was no shared brightness policy.
-
-BurnInContainer already moved all HorizontalPager content through five positions
-(center and four diagonals at ±3 dp) every 60 seconds. A music widget added to a stack
-is inside this container. The pattern is retained, with 3 dp reserved along every edge.
-It redistributes exposure around high-contrast edges but does not protect large filled
-areas or guarantee prevention of burn-in. Editors temporarily disable shifting,
-the page indicator disappears, and touch uses ordinary Compose layout and hit testing.
-
-Changes are limited to display policy, settings, tests and a related Activity recreation
-fix. No widgets, permissions, network integrations or background services were added.
+Activity and DreamService use a shared brightness and screen-awake policy. BurnInContainer shifts HorizontalPager content through five positions (center and four diagonals at ±3 dp) every 60 seconds, reserving 3 dp around the edges. This redistributes exposure at high-contrast boundaries but cannot guarantee burn-in prevention. Editors temporarily disable shifting.
 
 ## Components and lifecycle
 

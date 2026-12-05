@@ -1,6 +1,7 @@
 package com.mrbastim.standbymode.ui
 
 import android.content.Context
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -26,6 +27,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.mrbastim.standbymode.data.settings.DisplayProtectionSettings
@@ -101,12 +104,19 @@ fun SettingsScreen(
     onPreview: () -> Unit,
     onOpenScreenSaverSettings: () -> Unit,
 ) {
+    var protectionExpanded by rememberSaveable { mutableStateOf(false) }
+    val settingsScrollState = rememberScrollState()
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    if (showAbout) {
+        AboutScreen(onBack = { showAbout = false })
+        return
+    }
     val context = LocalContext.current
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(settingsScrollState)
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp, vertical = 24.dp),
@@ -130,8 +140,7 @@ fun SettingsScreen(
                 onAutomaticModeChanged,
             )
             SettingsSection(stringResource(R.string.protection_section))
-            var protectionExpanded by rememberSaveable { mutableStateOf(false) }
-            TextButton(onClick = { protectionExpanded = !protectionExpanded }) {
+            SettingsOutlineButton(onClick = { protectionExpanded = !protectionExpanded }) {
                 Text(stringResource(if (protectionExpanded) R.string.protection_collapse else R.string.protection_expand))
             }
             if (protectionExpanded) {
@@ -231,9 +240,9 @@ fun SettingsScreen(
                         val active = state.settings.clockAccessorySide == side
                         TextButton(
                             onClick = { onClockAccessorySideChanged(side) },
-                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                                containerColor = if (active) MaterialTheme.colorScheme.secondaryContainer else androidx.compose.ui.graphics.Color.Transparent,
-                                contentColor = if (active) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            colors = ButtonDefaults.textButtonColors(
+                                containerColor = if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+                                contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                             ),
                             modifier = Modifier.semantics { stateDescription = if (active) context.getString(R.string.clock_accessory_selected) else "" },
                         ) {
@@ -286,22 +295,48 @@ fun SettingsScreen(
             )
 
             SettingsSection(stringResource(R.string.section_system))
-            TextButton(onClick = onOpenScreenSaverSettings) {
+            SettingsOutlineButton(onClick = onOpenScreenSaverSettings) {
                 Text(stringResource(R.string.open_screen_saver_settings))
             }
 
-            SettingsSection(stringResource(R.string.section_about))
-            AboutSection()
             Text(
                 stringResource(R.string.background_launch_explanation),
-                modifier = Modifier.padding(vertical = 12.dp),
+                modifier = Modifier.padding(top = 12.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
             )
+            HorizontalDivider(Modifier.padding(vertical = 24.dp))
+            Column(
+                modifier = Modifier.fillMaxWidth()
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { showAbout = true }
+                    .heightIn(min = 64.dp),
+            ) {
+                Text(stringResource(R.string.about_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.about_version, com.mrbastim.standbymode.BuildConfig.VERSION_NAME,
+                        com.mrbastim.standbymode.BuildConfig.VERSION_CODE),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(24.dp))
         }
     }
+}
+
+
+@Composable
+private fun SettingsOutlineButton(
+    onClick: () -> Unit,
+    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier.heightIn(min = 48.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        content = content,
+    )
 }
 
 @Composable

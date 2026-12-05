@@ -396,38 +396,7 @@ private fun CompactChargingWidget(charging: ChargingState) {
 
 @Composable
 private fun CompactWorldClockWidget(settings: StandBySettings) {
-    val local = rememberStandByTime(settings.showSeconds)
-    val context = LocalContext.current
-    val secondary = local.atZone(ZoneId.systemDefault())
-        .withZoneSameInstant(ZoneId.of(settings.worldClockZone.zoneId))
-        .toLocalDateTime()
-    val theme = LocalStandByTheme.current
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 22.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            context.localizedLabel(settings.worldClockZone).uppercase(Locale.getDefault()),
-            color = theme.secondary,
-            fontSize = 12.sp,
-            letterSpacing = 2.sp,
-        )
-        Text(
-            secondary.format(DateTimeFormatter.ofPattern(if (settings.use24HourClock) "HH:mm" else "h:mm")),
-            color = theme.clockPrimary,
-            fontSize = 62.sp,
-            lineHeight = 66.sp,
-            fontWeight = FontWeight.Thin,
-            style = TextStyle(fontFeatureSettings = "tnum"),
-        )
-        Text(
-            secondary.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())),
-            color = theme.secondary,
-            fontSize = 15.sp,
-        )
-    }
+    WorldClockContent(settings, Modifier.fillMaxSize(), singleZone = true)
 }
 
 @Composable
@@ -574,64 +543,6 @@ private fun weatherGlyph(kind: WeatherKind?, isDay: Boolean): String = when (kin
     WeatherKind.SNOW -> "❄"
     WeatherKind.THUNDERSTORM -> "ϟ"
     null -> "·"
-}
-
-@Composable
-fun CalendarPage(nextAlarm: NextAlarmState = NextAlarmState()) {
-    val now = rememberStandByTime(showSeconds = false)
-    val theme = LocalStandByTheme.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val daySize = min(this.maxHeight.value * 0.52f, this.maxWidth.value * 0.24f).sp
-        val monthSize = (daySize.value * 0.3f).coerceIn(28f, 48f).sp
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
-            Text(
-                text = now.dayOfMonth.toString(),
-                color = theme.primary,
-                fontSize = daySize,
-                lineHeight = daySize,
-                fontWeight = FontWeight.Thin,
-                fontFamily = FontFamily.Serif,
-            )
-            Column(Modifier.padding(start = 24.dp)) {
-                Text(
-                    now.format(DateTimeFormatter.ofPattern("EEEE", Locale.getDefault())).uppercase(),
-                    color = theme.secondary,
-                    fontSize = 16.sp,
-                    letterSpacing = 2.4.sp,
-                )
-                Text(
-                    now.format(DateTimeFormatter.ofPattern("MMMM", Locale.getDefault())),
-                    color = theme.primary,
-                    fontSize = monthSize,
-                    fontWeight = FontWeight.Light,
-                    fontFamily = FontFamily.Serif,
-                )
-                Text(
-                    now.year.toString(),
-                    color = theme.secondary,
-                    fontSize = 18.sp,
-                    letterSpacing = 2.sp,
-                )
-            }
-        }
-        nextAlarm.futureTriggerAtMillis(System.currentTimeMillis())?.let { triggerAtMillis ->
-            val alarm = Instant.ofEpochMilli(triggerAtMillis).atZone(nextAlarm.zoneId)
-            Text(
-                text = stringResource(R.string.next_alarm) + "  " +
-                    alarm.format(DateTimeFormatter.ofPattern("EEE HH:mm", Locale.getDefault())),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp),
-                color = theme.secondary,
-                fontSize = 12.sp,
-                letterSpacing = 1.sp,
-            )
-        }
-    }
 }
 
 @Composable

@@ -8,3 +8,8 @@ captures/
 .externalNativeBuild/
 .cxx/
 .codex-remote-attachments/
+
+# Local AI planning artifacts
+/docs/superpowers/
+/docs/design/
+/tools/output/

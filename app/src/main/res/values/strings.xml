@@ -77,7 +77,7 @@
     <string name="show_seconds">Show seconds</string>
     <string name="show_date">Show date</string>
     <string name="typography">Font and text style</string>
-    <string name="night_mode">Night mode theme</string>
+    <string name="night_mode">Night mode</string>
     <string name="night_mode_description">Switches to your selected night theme.</string>
     <string name="burn_in_protection">OLED burn-in protection</string>
     <string name="burn_in_protection_description">Gently shifts the image once a minute to reduce the risk of burn-in.</string>
@@ -209,7 +209,7 @@
     <string name="display_group_behavior">Screen behavior</string>
     <string name="display_group_anti_burn_in">Display protection</string>
     <string name="show_next_alarm">Alarm in widgets and calendar</string>
-    <string name="show_next_alarm_description">Hide the alarm card and calendar reminder. The full-screen clock has its own setting.</string>
+    <string name="show_next_alarm_description">Shows the next alarm in widgets and on the calendar. The full-screen clock has its own setting.</string>
     <string name="clock_accessory">Next to the clock</string>
     <string name="clock_accessory_none">None</string>
     <string name="widget_timer">Timer</string>
@@ -238,4 +238,14 @@
     <string name="about_third_party">Third-party licenses and notices</string>
     <string name="about_close">Close</string>
     <string name="about_license_scope">This list uses the resolved runtime dependencies for this APK variant, published POM license metadata and license/notice files found in JAR/AAR archives. It can include code removed by shrinking. Build and test tools are excluded. Archives may omit upstream notices; this is not a complete source-code license audit. License texts are shown in their original language.</string>
+    <string name="world_clock_hour_short">h</string>
+    <string name="about_back">Back</string>
+    <string name="about_project">Project</string>
+    <string name="about_licenses">Licenses</string>
+    <string name="about_authors_heading">Authors</string>
+    <string name="about_link_unavailable">No app is available to open this link.</string>
+    <string name="about_title">About</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_today">Today</string>
 </resources>
