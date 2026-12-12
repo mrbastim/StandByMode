@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -134,14 +135,15 @@ fun SettingsScreen(
     val homeScroll = rememberScrollState()
     key(page) {
         val scroll = if (page == SettingsPage.Home) homeScroll else rememberScrollState()
-        Surface(color = Color(0xFF0B0B0D)) {
+        Surface(color = Color(0xFF0B0B0D), contentColor = MaterialTheme.colorScheme.onSurface) {
             Column(
                 Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                     .verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (page == SettingsPage.Home) {
-                    Text(stringResource(R.string.app_name), fontSize = 30.sp, fontWeight = FontWeight.Medium)
+                    Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                 } else {
                     TextButton(onClick = goBack) {
                         Text("‹  " + stringResource(R.string.about_back), color = SettingsAccent)
@@ -155,7 +157,7 @@ fun SettingsScreen(
                     SettingsPage.Home -> {
                         Button(
                             onClick = onPreview,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 54.dp),
+                            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = SettingsAccent, contentColor = Color(0xFF281C10),
                             ),
@@ -171,14 +173,14 @@ fun SettingsScreen(
                             )
                         }
                         Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                        Text(stringResource(R.string.section_appearance), color = SettingsAccent, fontSize = 13.sp)
+                        Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = SettingsAccent, fontSize = 13.sp)
                         SettingsCard {
                             PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
                                 page = SettingsPage.Appearance
                             }
                             PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
                         }
-                        Text(stringResource(R.string.settings_display), color = SettingsAccent, fontSize = 13.sp)
+                        Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = SettingsAccent, fontSize = 13.sp)
                         SettingsCard {
                             PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
                             PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
@@ -418,7 +420,7 @@ private fun PageLink(page: SettingsPage, value: String = "", onClick: () -> Unit
 @Composable
 private fun ClockPreview(state: StandByUiState) {
     BoxWithConstraints(
-        Modifier.fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp))
+        Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp))
             .clearAndSetSemantics { },
     ) {
         // Render the same clock at landscape dimensions inside the small card.

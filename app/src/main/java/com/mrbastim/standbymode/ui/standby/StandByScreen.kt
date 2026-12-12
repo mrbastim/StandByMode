@@ -112,7 +112,10 @@ private fun StandByDisplayContent(
     weather: WeatherState,
     actions: StandByActions,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pagerState = rememberPagerState(
+        initialPage = if (actions.onExitPreview != null) 1 else 0,
+        pageCount = { 4 },
+    )
     var editingStack by remember { mutableStateOf<WidgetColumn?>(null) }
     var editingClock by remember { mutableStateOf(false) }
     var indicatorVisible by remember { mutableStateOf(false) }
