@@ -55,7 +55,10 @@
     <string name="timeout_one_minute">1 dakika açık tut</string>
     <string name="timeout_five_minutes">5 dakika açık tut</string>
     <string name="timeout_never">Etkin durumdayken kapanmasın</string>
-    <string name="preview_standby">StandBy’ı önizle</string>
+    <string name="preview_standby">StandBy’ı başlat</string>
+    <string name="settings_clock">Saat ve görünüm</string>
+    <string name="settings_format">Biçim ve aksesuarlar</string>
+    <string name="settings_display">Ekran</string>
     <string name="section_standby">STANDBY</string>
     <string name="section_appearance">GÖRÜNÜM</string>
     <string name="section_widgets">ARAÇLAR</string>

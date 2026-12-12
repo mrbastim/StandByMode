@@ -57,7 +57,10 @@
     <string name="timeout_five_minutes">Не выключать 5 минут</string>
     <string name="timeout_never">Не выключать, пока режим активен</string>
 
-    <string name="preview_standby">Предпросмотр StandBy</string>
+    <string name="preview_standby">Запустить StandBy</string>
+    <string name="settings_clock">Часы и оформление</string>
+    <string name="settings_format">Формат и дополнения</string>
+    <string name="settings_display">Экран</string>
     <string name="section_standby">STANDBY</string>
     <string name="section_appearance">ВНЕШНИЙ ВИД</string>
     <string name="section_widgets">ВИДЖЕТЫ</string>

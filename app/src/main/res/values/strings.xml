@@ -57,7 +57,10 @@
     <string name="timeout_five_minutes">Keep awake 5 minutes</string>
     <string name="timeout_never">Never while active</string>
 
-    <string name="preview_standby">Preview StandBy</string>
+    <string name="preview_standby">Start StandBy</string>
+    <string name="settings_clock">Clock and appearance</string>
+    <string name="settings_format">Format and accessories</string>
+    <string name="settings_display">Display</string>
     <string name="section_standby">STANDBY</string>
     <string name="section_appearance">APPEARANCE</string>
     <string name="section_widgets">WIDGETS</string>
