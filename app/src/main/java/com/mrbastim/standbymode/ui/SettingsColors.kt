@@ -167,7 +167,7 @@ private fun Swatches(
 @Composable
 private fun ThemeResetIcon() {
     val tint = MaterialTheme.colorScheme.onSurface
-    Canvas(Modifier.size(22.dp)) {
+    Canvas(Modifier.size(20.dp)) {
         val radius = size.minDimension * 0.33f
         val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
         drawArc(
@@ -185,4 +185,3 @@ private fun ThemeResetIcon() {
         drawLine(tint, tip, tip + Offset(arm, -arm), stroke.width, StrokeCap.Round)
     }
 }
-

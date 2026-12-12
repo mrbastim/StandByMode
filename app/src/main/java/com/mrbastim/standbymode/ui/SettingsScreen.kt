@@ -160,6 +160,7 @@ fun SettingsScreen(
                     }
                     when (page) {
                         SettingsPage.Home -> {
+                            val outlined = palette.theme == StandByThemeId.CLASSIC
                             Button(
                                 onClick = onPreview,
                                 modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp),
@@ -169,7 +170,7 @@ fun SettingsScreen(
                             ) {
                                 Text(stringResource(R.string.preview_standby), fontSize = 17.sp)
                             }
-                            SettingsCard {
+                            SettingsCard(outlined = outlined) {
                                 SettingSwitch(
                                     stringResource(R.string.automatic_activation),
                                     stringResource(R.string.automatic_activation_description),
@@ -177,27 +178,27 @@ fun SettingsScreen(
                                     onAutomaticModeChanged,
                                 )
                             }
-                            Text(statusText(state), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                            Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard {
+                            Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                            Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            SettingsCard(outlined = outlined) {
                                 PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
                                     page = SettingsPage.Appearance
                                 }
                                 PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
                             }
-                            Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard {
+                            Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            SettingsCard(outlined = outlined) {
                                 PageLink(SettingsPage.HomeColors, homeThemeName(palette.theme)) { page = SettingsPage.HomeColors }
                                 PageLink(SettingsPage.StandbyColors, context.localizedLabel(state.settings.standbyAccent)) {
                                     page = SettingsPage.StandbyColors
                                 }
                             }
-                            Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard {
+                            Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            SettingsCard(outlined = outlined) {
                                 PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
                                 PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
                             }
-                            SettingsCard {
+                            SettingsCard(outlined = outlined) {
                                 PageLink(SettingsPage.About, com.mrbastim.standbymode.BuildConfig.VERSION_NAME) {
                                     page = SettingsPage.About
                                 }
@@ -431,10 +432,11 @@ internal fun SettingsBackButton(onBack: () -> Unit) {
 }
 
 @Composable
-internal fun SettingsCard(content: @Composable () -> Unit) {
+internal fun SettingsCard(outlined: Boolean = false, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (outlined) Color.Transparent else MaterialTheme.colorScheme.surface,
+        border = if (outlined) BorderStroke(1.dp, Color.White.copy(alpha = 0.36f)) else null,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(18.dp),
     ) {
