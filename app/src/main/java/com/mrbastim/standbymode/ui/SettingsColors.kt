@@ -168,7 +168,7 @@ private fun Swatches(
 private fun ThemeResetIcon() {
     val tint = MaterialTheme.colorScheme.onSurface
     Canvas(Modifier.size(22.dp)) {
-        val radius = size.minDimension * 0.36f
+        val radius = size.minDimension * 0.33f
         val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
         drawArc(
             color = tint,
@@ -180,9 +180,9 @@ private fun ThemeResetIcon() {
             style = stroke,
         )
         val tip = center - Offset(radius, 0f)
-        val arm = radius * 0.52f
-        drawLine(tint, tip, tip + Offset(0f, -arm), stroke.width, StrokeCap.Round)
-        drawLine(tint, tip, tip + Offset(arm, 0f), stroke.width, StrokeCap.Round)
+        val arm = radius * 0.38f
+        drawLine(tint, tip, tip + Offset(-arm, -arm), stroke.width, StrokeCap.Round)
+        drawLine(tint, tip, tip + Offset(arm, -arm), stroke.width, StrokeCap.Round)
     }
 }
 
