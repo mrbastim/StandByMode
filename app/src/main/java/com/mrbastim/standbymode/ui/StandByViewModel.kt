@@ -146,6 +146,7 @@ class StandByViewModel(
     fun setDateWidgetStyle(value: DateWidgetStyle) = update { setDateWidgetStyle(value) }
     fun setBatteryWidgetStyle(value: BatteryWidgetStyle) = update { setBatteryWidgetStyle(value) }
     fun setWorldClockZone(value: WorldClockZone) = update { setWorldClockZone(value) }
+    fun setStrip(value: com.mrbastim.standbymode.data.settings.StripOptions) = update { setStrip(value) }
     fun setWeatherEnabled(value: Boolean) = update { setWeatherEnabled(value) }
     fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) =
         update { setCustomColors(background, primary, secondary, accent) }

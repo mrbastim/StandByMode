@@ -35,6 +35,7 @@ data class StandBySettings(
     val dateWidgetStyle: DateWidgetStyle = DateWidgetStyle.EDITORIAL,
     val batteryWidgetStyle: BatteryWidgetStyle = BatteryWidgetStyle.CIRCULAR,
     val worldClockZone: WorldClockZone = WorldClockZone.UTC,
+    val strip: StripOptions = StripOptions(),
     val weatherEnabled: Boolean = false,
     val homePalette: HomePalette = HomePalette(),
     val standbyAccent: ClockColor = ClockColor.INHERIT,
@@ -42,11 +43,9 @@ data class StandBySettings(
     val rightActiveWidget: StandByWidgetType? = null,
     val leftWidgets: List<StandByWidgetType> = listOf(
         StandByWidgetType.CLOCK,
-        StandByWidgetType.BATTERY,
     ),
     val rightWidgets: List<StandByWidgetType> = listOf(
         StandByWidgetType.DATE,
-        StandByWidgetType.CHARGING,
     ),
 )
 
@@ -176,3 +175,17 @@ enum class ScreenTimeout(val label: String) {
     FIVE_MINUTES("Keep awake 5 minutes"),
     NEVER("Never while active"),
 }
+
+enum class BatteryDisplay { CAPSULE, NUMBER, HIDDEN }
+enum class WeatherDisplay { CALENDAR, STRIP, HIDDEN }
+enum class Motion { OFF, MINIMAL, SMOOTH }
+
+data class StripOptions(
+    val battery: BatteryDisplay = BatteryDisplay.CAPSULE,
+    val weather: WeatherDisplay = WeatherDisplay.HIDDEN,
+    val music: Boolean = true,
+    val motion: Motion = Motion.SMOOTH,
+)
+
+internal val StandByWidgetType.retired: Boolean
+    get() = this == StandByWidgetType.BATTERY || this == StandByWidgetType.CHARGING

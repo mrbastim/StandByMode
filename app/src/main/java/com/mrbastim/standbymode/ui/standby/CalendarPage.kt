@@ -3,6 +3,10 @@ package com.mrbastim.standbymode.ui.standby
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.mrbastim.standbymode.data.weather.WeatherState
+import com.mrbastim.standbymode.data.settings.WeatherDisplay
+import kotlin.math.roundToInt
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +65,7 @@ import kotlin.math.min
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalendarPage(
+    weather: WeatherState = WeatherState(),
     settings: StandBySettings,
     nextAlarm: NextAlarmState = NextAlarmState(),
 ) {
@@ -69,7 +74,6 @@ fun CalendarPage(
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val theme = LocalStandByTheme.current
     val ambient = LocalAmbientMode.current
-    val pager = rememberPagerState(initialPage = 1, pageCount = { 2 })
     var selectedMonthText by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedMonth = selectedMonthText?.let(YearMonth::parse)
     val month = selectedMonth ?: YearMonth.from(today)
@@ -80,64 +84,59 @@ fun CalendarPage(
             Instant.ofEpochMilli(it).atZone(nextAlarm.zoneId).format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 
-    Box(Modifier.fillMaxSize()) {
-        VerticalPager(
-            state = pager,
-            modifier = Modifier.fillMaxSize(),
-        ) { page ->
-            if (page == 1) {
-                EditorialDate(today, locale)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val date: @Composable () -> Unit = { EditorialDate(today, locale, settings, weather) }
+            val grid: @Composable () -> Unit = {
+                MonthCalendar(month, today, locale, ambient,
+                    onBrowse = { selectedMonthText = browseCalendarMonth(selectedMonth, today, it)?.toString() },
+                    onToday = { selectedMonthText = null })
+            }
+            if (maxWidth > maxHeight) {
+                Row {
+                    Box(Modifier.weight(.44f)) { date() }
+                    Box(Modifier.weight(.56f)) { grid() }
+                }
             } else {
-                Box(Modifier.fillMaxSize().padding(vertical = if (alarmText != null) 48.dp else 16.dp)) {
-                    MonthCalendar(
-                        month = month,
-                        today = today,
-                        locale = locale,
-                        ambient = ambient,
-                        onBrowse = { delta ->
-                            selectedMonthText = browseCalendarMonth(selectedMonth, today, delta)?.toString()
-                        },
-                        onToday = { selectedMonthText = null },
-                    )
+                Column {
+                    Box(Modifier.weight(.38f)) { date() }
+                    Box(Modifier.weight(.62f)) { grid() }
                 }
             }
         }
-
-        if (alarmText != null) {
-            Text(
-                text = alarmText,
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                textAlign = TextAlign.Center,
-                color = theme.secondary,
-                fontSize = 12.sp,
-                maxLines = 2,
-            )
-        }
+        if (alarmText != null) Text(alarmText, Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            color = theme.secondary, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1)
     }
 }
 
 @Composable
-private fun EditorialDate(today: LocalDate, locale: Locale) {
+private fun EditorialDate(today: LocalDate, locale: Locale, settings: StandBySettings, weather: WeatherState) {
     val theme = LocalStandByTheme.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val fontScale = LocalDensity.current.fontScale
-        val daySize = (min(maxHeight.value * 0.52f, maxWidth.value * 0.24f) / fontScale).sp
-        val monthSize = (daySize.value * 0.30f).coerceIn(18f, 48f).sp
-        Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val scale = LocalDensity.current.fontScale
+        val daySize = (min(maxHeight.value * .46f, maxWidth.value * .48f) / scale).sp
+        val caption = (min(maxWidth.value / 12, maxHeight.value * .09f) / scale).sp
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(today.dayOfMonth.toString(), color = theme.primary, fontSize = daySize,
-                lineHeight = daySize, fontWeight = FontWeight.Thin, fontFamily = FontFamily.Serif)
-            Column(Modifier.padding(start = 16.dp)) {
-                Text(today.format(DateTimeFormatter.ofPattern("EEEE", locale)).uppercase(locale),
-                    color = theme.secondary, fontSize = 14.sp, letterSpacing = 1.6.sp)
-                Text(today.format(DateTimeFormatter.ofPattern("MMMM", locale)),
-                    color = theme.primary, fontSize = monthSize,
-                    fontWeight = FontWeight.Light, fontFamily = FontFamily.Serif)
-                Text(today.year.toString(), color = theme.secondary, fontSize = 16.sp, letterSpacing = 1.5.sp)
+                lineHeight = daySize, fontWeight = FontWeight.Light)
+            Text(today.format(DateTimeFormatter.ofPattern("EEEE, LLLL", locale))
+                .replaceFirstChar { it.titlecase(locale) }, color = theme.secondary, fontSize = caption,
+                textAlign = TextAlign.Center, maxLines = 2)
+            if (settings.strip.weather == WeatherDisplay.CALENDAR) {
+                androidx.compose.animation.Crossfade(weather, animationSpec = androidx.compose.animation.core.tween(motionMs(settings)),
+                    label = "Calendar forecast") { report ->
+                    val temp = report.temperatureCelsius
+                    if (temp != null) {
+                        Column(Modifier.padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(weatherGlyph(report.kind, report.isDay) + " " + temp.roundToInt() + "°",
+                                color = theme.accent, fontSize = caption)
+                            Text(listOfNotNull(report.kind?.let { stringResource(weatherKindLabelRes(it)) },
+                                report.apparentTemperatureCelsius?.let { stringResource(R.string.weather_feels_like, it.roundToInt()) }
+                            ).joinToString(" · "), fontSize = 12.sp, color = theme.secondary, maxLines = 1)
+                        }
+                    } else Text(stringResource(if (report.isLoading) R.string.weather_loading else R.string.weather_unavailable),
+                        color = theme.secondary, fontSize = 12.sp)
+                }
             }
         }
     }
@@ -163,7 +162,7 @@ private fun MonthCalendar(
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val width = minOf((maxWidth.value - 16f).coerceAtLeast(1f), maxHeight.value * 2.2f, 520f).dp
-        val cell = ((maxHeight.value - 104f) / (weeks.size + 1)).coerceIn(1f, 42f).dp
+        val cell = ((maxHeight.value - if (month == YearMonth.from(today)) 48f else 104f) / (weeks.size + 1)).coerceIn(1f, 42f).dp
         val fontScale = LocalDensity.current.fontScale
         val daySize = minOf(20f, cell.value * 0.58f / fontScale, width.value / 7f * 0.55f / fontScale).sp
         val weekdaySize = minOf(12f, cell.value * 0.55f / fontScale, width.value / 7f * 0.33f / fontScale).sp
@@ -204,11 +203,11 @@ private fun MonthCalendar(
                                 val description = date.format(fullDate) + if (isToday) ", " + todayLabel else ""
                                 Box(
                                     modifier = Modifier.size(ring)
-                                        .then(if (isToday) Modifier.border(1.dp, theme.accent, CircleShape) else Modifier)
+                                        .then(if (isToday) Modifier.background(theme.accent, CircleShape) else Modifier)
                                         .clearAndSetSemantics { contentDescription = description },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(date.dayOfMonth.toString(), color = if (isToday) theme.accent else theme.primary,
+                                    Text(date.dayOfMonth.toString(), color = if (isToday) theme.background else if (date.dayOfWeek.value >= 6) theme.secondary else theme.primary,
                                         fontSize = daySize, maxLines = 1)
                                 }
                             }
@@ -216,7 +215,7 @@ private fun MonthCalendar(
                     }
                 }
             }
-            Box(
+            if (month != YearMonth.from(today)) Box(
                 modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {

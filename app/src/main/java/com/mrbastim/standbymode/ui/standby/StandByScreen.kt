@@ -11,6 +11,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,7 +115,7 @@ private fun StandByDisplayContent(
 ) {
     val pagerState = rememberPagerState(
         initialPage = if (actions.onExitPreview != null) 1 else 0,
-        pageCount = { 4 },
+        pageCount = { 3 },
     )
     var editingStack by remember { mutableStateOf<WidgetColumn?>(null) }
     var editingClock by remember { mutableStateOf(false) }
@@ -153,19 +154,21 @@ private fun StandByDisplayContent(
             }
         },
     ) {
-        BurnInContainer(settings.burnInProtection && editingStack == null && !editingClock) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                userScrollEnabled = editingStack == null && !editingClock,
-            ) { page ->
-                when (page) {
-                    0 -> DualWidgetPage(settings, charging, nextAlarm, weather, actions.onActiveWidgetChanged) {
-                        editingStack = it
+        BurnInContainer((settings.displayProtection.enabled || settings.burnInProtection) && editingStack == null && !editingClock) {
+            Column {
+                StatusStrip(settings, charging, weather, pagerState.currentPage)
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = editingStack == null && !editingClock,
+                ) { page ->
+                    when (page) {
+                        0 -> DualWidgetPage(settings, charging, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                            editingStack = it
+                        }
+                        1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
+                        2 -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
                     }
-                    1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
-                    2 -> CalendarPage(settings = settings, nextAlarm = nextAlarm)
-                    else -> BatteryPage(settings, charging)
                 }
             }
         }
@@ -179,7 +182,7 @@ private fun StandByDisplayContent(
                 .padding(bottom = 10.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                repeat(4) { index ->
+                repeat(pagerState.pageCount) { index ->
                     Box(
                         Modifier
                             .size(if (index == pagerState.currentPage) 6.dp else 4.dp)
@@ -206,8 +209,8 @@ private fun StandByDisplayContent(
 
         AnimatedVisibility(
             visible = editingStack != null,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(180)),
+            enter = fadeIn(tween(motionMs(settings))) + androidx.compose.animation.slideInVertically(tween(motionMs(settings))) { it / 6 },
+            exit = fadeOut(tween(motionMs(settings))),
         ) {
             editingStack?.let { column ->
                 StackEditor(
@@ -226,10 +229,11 @@ private fun StandByDisplayContent(
 
         AnimatedVisibility(
             visible = editingClock,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(180)),
+            enter = fadeIn(tween(motionMs(settings))) + androidx.compose.animation.slideInVertically(tween(motionMs(settings))) { it / 6 },
+            exit = fadeOut(tween(motionMs(settings))),
         ) {
             ClockCustomizer(
+                preview = com.mrbastim.standbymode.ui.StandByUiState(settings, charging, true, nextAlarm, weather),
                 settings = settings,
                 actions = actions,
                 onDone = { editingClock = false },

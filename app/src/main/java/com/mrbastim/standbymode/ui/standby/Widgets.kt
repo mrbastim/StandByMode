@@ -534,7 +534,7 @@ internal fun weatherKindLabelRes(kind: WeatherKind): Int = when (kind) {
     WeatherKind.THUNDERSTORM -> R.string.weather_thunderstorm
 }
 
-private fun weatherGlyph(kind: WeatherKind?, isDay: Boolean): String = when (kind) {
+internal fun weatherGlyph(kind: WeatherKind?, isDay: Boolean): String = when (kind) {
     WeatherKind.CLEAR -> if (isDay) "☀" else "☾"
     WeatherKind.PARTLY_CLOUDY -> if (isDay) "◐" else "◑"
     WeatherKind.CLOUDY -> "☁"

@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
                             onCustomColorsChanged = viewModel::setCustomColors,
                             onClockWidgetStyleChanged = viewModel::setClockWidgetStyle,
                             onDateWidgetStyleChanged = viewModel::setDateWidgetStyle,
+                            onStrip = viewModel::setStrip,
                             onBatteryWidgetStyleChanged = viewModel::setBatteryWidgetStyle,
                         ),
                     ) {
@@ -111,6 +112,7 @@ class MainActivity : ComponentActivity() {
                             onTypographyStyleChanged = viewModel::setTypographyStyle,
                             onClockWidgetStyleChanged = viewModel::setClockWidgetStyle,
                             onDateWidgetStyleChanged = viewModel::setDateWidgetStyle,
+                            onStrip = viewModel::setStrip,
                             onBatteryWidgetStyleChanged = viewModel::setBatteryWidgetStyle,
                             onWorldClockZoneChanged = viewModel::setWorldClockZone,
                             onWeatherEnabledChanged = viewModel::setWeatherEnabled,

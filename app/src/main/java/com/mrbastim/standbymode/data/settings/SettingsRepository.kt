@@ -23,8 +23,8 @@ private val Context.settingsDataStore by preferencesDataStore(name = "standby_se
 // A settled swipe must be saved even if the Activity/DreamService is immediately closed.
 private val activeWidgetWrites by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
-private val defaultLeftWidgets = listOf(StandByWidgetType.CLOCK, StandByWidgetType.BATTERY)
-private val defaultRightWidgets = listOf(StandByWidgetType.DATE, StandByWidgetType.CHARGING)
+private val defaultLeftWidgets = listOf(StandByWidgetType.CLOCK)
+private val defaultRightWidgets = listOf(StandByWidgetType.DATE)
 
 internal fun decodeWidgets(
     encoded: String?,
@@ -37,6 +37,9 @@ internal fun decodeWidgets(
         .orEmpty()
     return decoded.ifEmpty { defaults }
 }
+
+internal fun decodeStack(encoded: String?, defaults: List<StandByWidgetType>) =
+    decodeWidgets(encoded, defaults).filterNot { it.retired }.ifEmpty { defaults }
 
 internal fun toggleWidgetInList(
     widgets: List<StandByWidgetType>,
@@ -110,6 +113,10 @@ class SettingsRepository(private val context: Context) {
         val dateWidgetStyle = stringPreferencesKey("date_widget_style")
         val batteryWidgetStyle = stringPreferencesKey("battery_widget_style")
         val worldClockZone = stringPreferencesKey("world_clock_zone")
+        val battery = stringPreferencesKey("strip_battery")
+        val music = booleanPreferencesKey("strip_music")
+        val weather = stringPreferencesKey("strip_weather")
+        val motion = stringPreferencesKey("studio_motion")
         val weatherEnabled = booleanPreferencesKey("weather_enabled")
     }
 
@@ -171,9 +178,16 @@ class SettingsRepository(private val context: Context) {
                     BatteryWidgetStyle.CIRCULAR,
                 ),
                 worldClockZone = enumValue(preferences[Keys.worldClockZone], WorldClockZone.UTC),
+                strip = StripOptions(
+                    battery = enumValue(preferences[Keys.battery], BatteryDisplay.CAPSULE),
+                    music = preferences[Keys.music] ?: true,
+                    weather = if (preferences[Keys.weatherEnabled] == true)
+                        enumValue(preferences[Keys.weather], WeatherDisplay.CALENDAR) else WeatherDisplay.HIDDEN,
+                    motion = enumValue(preferences[Keys.motion], Motion.SMOOTH),
+                ),
                 weatherEnabled = preferences[Keys.weatherEnabled] ?: false,
-                leftWidgets = decodeWidgets(preferences[Keys.leftWidgets], defaultLeftWidgets),
-                rightWidgets = decodeWidgets(preferences[Keys.rightWidgets], defaultRightWidgets),
+                leftWidgets = decodeStack(preferences[Keys.leftWidgets], defaultLeftWidgets),
+                rightWidgets = decodeStack(preferences[Keys.rightWidgets], defaultRightWidgets),
                 leftActiveWidget = StandByWidgetType.entries.firstOrNull { it.name == preferences[Keys.leftActiveWidget] },
                 rightActiveWidget = StandByWidgetType.entries.firstOrNull { it.name == preferences[Keys.rightActiveWidget] },
             )
@@ -239,6 +253,16 @@ class SettingsRepository(private val context: Context) {
     suspend fun setDateWidgetStyle(style: DateWidgetStyle) = setEnum(Keys.dateWidgetStyle, style)
     suspend fun setBatteryWidgetStyle(style: BatteryWidgetStyle) = setEnum(Keys.batteryWidgetStyle, style)
     suspend fun setWorldClockZone(zone: WorldClockZone) = setEnum(Keys.worldClockZone, zone)
+    suspend fun setStrip(value: StripOptions) {
+        context.settingsDataStore.edit {
+            it[Keys.battery] = value.battery.name
+            it[Keys.music] = value.music
+            it[Keys.motion] = value.motion.name
+            it[Keys.weather] = value.weather.name
+            it[Keys.weatherEnabled] = value.weather != WeatherDisplay.HIDDEN
+        }
+    }
+
     suspend fun setWeatherEnabled(enabled: Boolean) = update(Keys.weatherEnabled, enabled)
 
     suspend fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) {
@@ -258,7 +282,7 @@ class SettingsRepository(private val context: Context) {
         val key = if (column == WidgetColumn.LEFT) Keys.leftWidgets else Keys.rightWidgets
         val defaults = if (column == WidgetColumn.LEFT) defaultLeftWidgets else defaultRightWidgets
         context.settingsDataStore.edit { preferences ->
-            val widgets = toggleWidgetInList(decodeWidgets(preferences[key], defaults), widget)
+            val widgets = toggleWidgetInList(decodeStack(preferences[key], defaults), widget)
             preferences[key] = widgets.joinToString(",") { it.name }
             val activeKey = if (column == WidgetColumn.LEFT) Keys.leftActiveWidget else Keys.rightActiveWidget
             if (preferences[activeKey] == widget.name && widget !in widgets) {
@@ -282,7 +306,7 @@ class SettingsRepository(private val context: Context) {
         val activeKey = if (column == WidgetColumn.LEFT) Keys.leftActiveWidget else Keys.rightActiveWidget
         val defaults = if (column == WidgetColumn.LEFT) defaultLeftWidgets else defaultRightWidgets
         context.settingsDataStore.edit { preferences ->
-            val configured = decodeWidgets(preferences[key], defaults)
+            val configured = decodeStack(preferences[key], defaults)
             val showAlarm = preferences[Keys.showNextAlarm] ?: true
             if (widget in configured && widget in visibleWidgets(configured, showAlarm)) {
                 preferences[activeKey] = widget.name
@@ -295,7 +319,7 @@ class SettingsRepository(private val context: Context) {
         val defaults = if (column == WidgetColumn.LEFT) defaultLeftWidgets else defaultRightWidgets
         context.settingsDataStore.edit { preferences ->
             val widgets = moveWidgetInList(
-                decodeWidgets(preferences[key], defaults),
+                decodeStack(preferences[key], defaults),
                 fromIndex,
                 toIndex,
             )

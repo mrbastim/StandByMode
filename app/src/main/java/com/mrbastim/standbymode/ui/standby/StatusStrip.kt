@@ -1,0 +1,140 @@
+package com.mrbastim.standbymode.ui.standby
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mrbastim.standbymode.R
+import com.mrbastim.standbymode.data.settings.*
+import com.mrbastim.standbymode.data.weather.WeatherState
+import com.mrbastim.standbymode.system.ChargingState
+import com.mrbastim.standbymode.system.MusicRepository
+import com.mrbastim.standbymode.system.MusicState
+import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
+
+@Composable
+internal fun motionMs(settings: StandBySettings): Int = when {
+    LocalAmbientMode.current || settings.strip.motion == Motion.OFF -> 0
+    settings.strip.motion == Motion.MINIMAL -> 100
+    else -> 260
+}
+
+internal fun StandBySettings.showsWidget(page: Int, type: StandByWidgetType): Boolean =
+    page == 0 && (
+        resolveActiveWidget(visibleWidgets(leftWidgets, showNextAlarm), leftActiveWidget) == type ||
+            resolveActiveWidget(visibleWidgets(rightWidgets, showNextAlarm), rightActiveWidget) == type
+        )
+
+@Composable
+internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, weather: WeatherState, page: Int) {
+    val theme = LocalStandByTheme.current
+    val options = settings.strip
+    val duration = motionMs(settings)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 22.dp, end = 60.dp).height(38.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (options.battery != BatteryDisplay.HIDDEN) {
+            val value = charging.batteryPercent.coerceIn(0, 100)
+            val capsule = options.battery == BatteryDisplay.CAPSULE
+            val label = stringResource(if (charging.isCharging) R.string.widget_charging else R.string.widget_battery)
+            Box(Modifier.clearAndSetSemantics { contentDescription = "$label $value%" }
+                .then(if (capsule) Modifier.clip(CircleShape).background(theme.primary.copy(alpha = .55f))
+                    else Modifier), contentAlignment = Alignment.Center) {
+                if (capsule) Box(Modifier.matchParentSize().drawBehind {
+                    drawRect(theme.primary, size = size.copy(width = size.width * value / 100f))
+                })
+                Text((if (charging.isCharging) "ϟ " else "") + value,
+                    Modifier.padding(horizontal = if (capsule) 7.dp else 0.dp),
+                    color = if (capsule) theme.background else theme.primary,
+                    fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+            }
+        }
+        if (page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)) {
+            val pattern = if (settings.use24HourClock) "HH:mm" else "h:mm a"
+            Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
+                color = theme.secondary, fontSize = 14.sp, maxLines = 1)
+        }
+        if (options.weather == WeatherDisplay.STRIP && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
+            val report = weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
+            Crossfade(report, animationSpec = tween(duration), label = "Weather") {
+                Text(it.orEmpty(), color = theme.secondary, fontSize = 14.sp, maxLines = 1)
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
+            val context = LocalContext.current
+            val repository = remember(context) { MusicRepository(context) }
+            val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
+            val track = if (music.isPlaying) "♫  " + listOf(music.title, music.artist)
+                .filter { it.isNotBlank() }.joinToString(" · ") else ""
+            Crossfade(track, animationSpec = tween(duration), label = "Track") {
+                Text(it, color = theme.secondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun StripControls(options: StripOptions, change: (StripOptions) -> Unit) {
+    val hide = stringResource(R.string.studio_hide)
+    Column(Modifier.padding(horizontal = 12.dp)) {
+        OptionRow(stringResource(R.string.widget_battery), listOf(stringResource(R.string.studio_capsule),
+            stringResource(R.string.studio_number), hide), options.battery.ordinal) {
+            change(options.copy(battery = BatteryDisplay.entries[it]))
+        }
+        OptionRow(stringResource(R.string.widget_weather), listOf(stringResource(R.string.studio_calendar),
+            stringResource(R.string.studio_strip), hide), options.weather.ordinal) {
+            change(options.copy(weather = WeatherDisplay.entries[it]))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.widget_music), Modifier.weight(1f))
+            Switch(options.music, { change(options.copy(music = it)) })
+        }
+        val context = LocalContext.current
+        if (options.music && !LocalInspectionMode.current &&
+            !androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+            TextButton(onClick = {
+                try {
+                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    android.widget.Toast.makeText(context, R.string.music_settings_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }) { Text(stringResource(R.string.music_grant_access)) }
+        }
+        OptionRow(stringResource(R.string.studio_motion), listOf(stringResource(R.string.studio_off),
+            stringResource(R.string.studio_minimal), stringResource(R.string.studio_smooth)), options.motion.ordinal) {
+            change(options.copy(motion = Motion.entries[it]))
+        }
+    }
+}
+
+@Composable
+internal fun OptionRow(title: String, labels: List<String>, index: Int, select: (Int) -> Unit) {
+    Text(title, fontSize = 13.sp)
+    Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
+        labels.forEachIndexed { i, label ->
+            FilterChip(selected = i == index, onClick = { select(i) }, label = { Text(label) })
+        }
+    }
+}

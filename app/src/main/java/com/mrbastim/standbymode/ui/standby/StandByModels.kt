@@ -34,6 +34,7 @@ import kotlinx.coroutines.delay
 val LocalAmbientMode = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 data class StandByActions(
+    val onStrip: (com.mrbastim.standbymode.data.settings.StripOptions) -> Unit = {},
     val onExitPreview: (() -> Unit)? = null,
     val onToggleWidget: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onMoveWidget: ((WidgetColumn, Int, Int) -> Unit)? = null,
@@ -95,11 +96,16 @@ fun BurnInContainer(enabled: Boolean, content: @Composable () -> Unit) {
             position = (position + 1) % offsets.size
         }
     }
+    val shift = androidx.compose.animation.core.animateIntOffsetAsState(
+        targetValue = if (enabled) offsets[position] else IntOffset.Zero,
+        animationSpec = androidx.compose.animation.core.tween(4_000),
+        label = "OLED shift",
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(if (enabled) 3.dp else 0.dp)
-            .offset { if (enabled) offsets[position] else IntOffset.Zero },
+            .offset { shift.value },
     ) {
         content()
     }
