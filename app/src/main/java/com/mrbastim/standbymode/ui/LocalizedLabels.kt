@@ -84,8 +84,6 @@ fun DateWidgetStyle.labelRes(): Int = when (this) {
 }
 
 @StringRes
-
-@StringRes
 fun StandByWidgetType.labelRes(): Int = when (this) {
     StandByWidgetType.CLOCK -> R.string.widget_clock
     StandByWidgetType.DATE -> R.string.widget_date

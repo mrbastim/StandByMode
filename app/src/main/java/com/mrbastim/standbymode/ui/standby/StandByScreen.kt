@@ -175,8 +175,8 @@ private fun StandByDisplayContent(
 
         AnimatedVisibility(
             visible = indicatorVisible && editingStack == null && !editingClock,
-            enter = fadeIn(tween(180)),
-            exit = fadeOut(tween(380)),
+            enter = fadeIn(tween(motionMs(settings))),
+            exit = fadeOut(tween(motionMs(settings))),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 10.dp),
