@@ -92,6 +92,12 @@ class SettingsRepository(private val context: Context) {
         val clockAccessorySide = stringPreferencesKey("clock_accessory_side")
         val nightMode = booleanPreferencesKey("night_mode")
         val burnInProtection = booleanPreferencesKey("burn_in_protection")
+        val homeTheme = stringPreferencesKey("home_theme")
+        val homeBackground = longPreferencesKey("home_background")
+        val homePrimary = longPreferencesKey("home_primary")
+        val homeSecondary = longPreferencesKey("home_secondary")
+        val homeAccent = longPreferencesKey("home_accent")
+        val standbyAccent = stringPreferencesKey("standby_accent")
         val dayTheme = stringPreferencesKey("day_theme")
         val nightTheme = stringPreferencesKey("night_theme")
         val backgroundStyle = stringPreferencesKey("background_style")
@@ -142,6 +148,14 @@ class SettingsRepository(private val context: Context) {
                 clockAccessorySide = enumValue(preferences[Keys.clockAccessorySide], ClockAccessorySide.RIGHT),
                 nightMode = preferences[Keys.nightMode] ?: false,
                 burnInProtection = preferences[Keys.burnInProtection] ?: true,
+                homePalette = HomePalette(
+                    theme = enumValue(preferences[Keys.homeTheme], StandByThemeId.CLASSIC),
+                    background = preferences[Keys.homeBackground] ?: 0xFF000000,
+                    primary = preferences[Keys.homePrimary] ?: 0xFFFFFFFF,
+                    secondary = preferences[Keys.homeSecondary] ?: 0xFFBDBDBD,
+                    accent = preferences[Keys.homeAccent] ?: 0xFFFFFFFF,
+                ),
+                standbyAccent = enumValue(preferences[Keys.standbyAccent], ClockColor.INHERIT),
                 dayTheme = enumValue(preferences[Keys.dayTheme], StandByThemeId.CLASSIC),
                 nightTheme = enumValue(preferences[Keys.nightTheme], StandByThemeId.CRIMSON_NIGHT),
                 backgroundStyle = enumValue(preferences[Keys.backgroundStyle], BackgroundStyle.SOLID),
@@ -206,6 +220,17 @@ class SettingsRepository(private val context: Context) {
         context.settingsDataStore.edit { it[Keys.clockColor] = color.name }
     }
 
+    suspend fun setHomePalette(palette: HomePalette) {
+        context.settingsDataStore.edit {
+            it[Keys.homeTheme] = palette.theme.name
+            it[Keys.homeBackground] = palette.background
+            it[Keys.homePrimary] = palette.primary
+            it[Keys.homeSecondary] = palette.secondary
+            it[Keys.homeAccent] = palette.accent
+        }
+    }
+
+    suspend fun setStandbyAccent(color: ClockColor) = setEnum(Keys.standbyAccent, color)
     suspend fun setDayTheme(theme: StandByThemeId) = setEnum(Keys.dayTheme, theme)
     suspend fun setNightTheme(theme: StandByThemeId) = setEnum(Keys.nightTheme, theme)
     suspend fun setBackgroundStyle(style: BackgroundStyle) = setEnum(Keys.backgroundStyle, style)

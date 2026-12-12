@@ -6,6 +6,7 @@ import com.mrbastim.standbymode.data.settings.ScreenTimeout
 import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockColor
+import com.mrbastim.standbymode.data.settings.HomePalette
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
 import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
@@ -135,6 +136,8 @@ class StandByViewModel(
     fun setClockAccessorySide(value: ClockAccessorySide) = update { setClockAccessorySide(value) }
     fun setNightMode(value: Boolean) = update { setNightMode(value) }
     fun setBurnInProtection(value: Boolean) = update { setBurnInProtection(value) }
+    fun setHomePalette(value: HomePalette) = update { setHomePalette(value) }
+    fun setStandbyAccent(value: ClockColor) = update { setStandbyAccent(value) }
     fun setDayTheme(value: StandByThemeId) = update { setDayTheme(value) }
     fun setNightTheme(value: StandByThemeId) = update { setNightTheme(value) }
     fun setBackgroundStyle(value: BackgroundStyle) = update { setBackgroundStyle(value) }

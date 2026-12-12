@@ -273,7 +273,7 @@ internal fun LocalTimerCard(
 @Composable
 private fun TimerProgressRing(progress: Float, modifier: Modifier, strokeWidth: androidx.compose.ui.unit.Dp) {
     val theme = LocalStandByTheme.current
-    val accent = if (theme.id == StandByThemeId.CLASSIC) Color(0xFFDCB17C) else theme.accent
+    val accent = theme.accentOverride ?: if (theme.id == StandByThemeId.CLASSIC) Color(0xFFDCB17C) else theme.accent
     val track = if (theme.id == StandByThemeId.CLASSIC) Color(0xFF202020) else theme.separator
     Canvas(modifier) {
         val stroke = Stroke(strokeWidth.toPx(), cap = StrokeCap.Round)
@@ -311,7 +311,7 @@ private fun TimerControl(
     ) {
         Box(
             Modifier.size(visualSize.dp).background(
-                if (primary) theme.primary else theme.separator.copy(alpha = if (enabled) 0.9f else 0.45f),
+                if (primary) (theme.accentOverride ?: theme.primary) else theme.separator.copy(alpha = if (enabled) 0.9f else 0.45f),
                 CircleShape,
             ),
             contentAlignment = Alignment.Center,
