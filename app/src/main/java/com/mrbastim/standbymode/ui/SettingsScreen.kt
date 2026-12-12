@@ -157,7 +157,7 @@ fun SettingsScreen(
                         ) {
                             Text("‹  " + stringResource(R.string.about_back), color = scheme.primary)
                         }
-                        Text(stringResource(page.title), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(page.title), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.headlineSmall)
                     }
                     if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
                         ClockPreview(state)
@@ -181,22 +181,22 @@ fun SettingsScreen(
                                     onAutomaticModeChanged,
                                 )
                             }
-                            Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                            Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            Text(statusText(state), Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                            Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
                             SettingsCard {
                                 PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
                                     page = SettingsPage.Appearance
                                 }
                                 PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
                             }
-                            Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
                             SettingsCard {
                                 PageLink(SettingsPage.HomeColors, homeThemeName(palette.theme)) { page = SettingsPage.HomeColors }
                                 PageLink(SettingsPage.StandbyColors, context.localizedLabel(state.settings.standbyAccent)) {
                                     page = SettingsPage.StandbyColors
                                 }
                             }
-                            Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth().padding(start = 16.dp), color = scheme.primary, fontSize = 13.sp)
                             SettingsCard {
                                 PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
                                 PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
