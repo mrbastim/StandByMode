@@ -146,12 +146,15 @@ fun SettingsScreen(
                     Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
                         .verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    horizontalAlignment = Alignment.Start,
                 ) {
                     if (page == SettingsPage.Home) {
                         Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     } else {
-                        TextButton(onClick = goBack) {
+                        TextButton(
+                            onClick = goBack,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        ) {
                             Text("‹  " + stringResource(R.string.about_back), color = scheme.primary)
                         }
                         Text(stringResource(page.title), style = MaterialTheme.typography.headlineSmall)
