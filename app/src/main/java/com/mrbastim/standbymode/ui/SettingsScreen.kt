@@ -5,6 +5,7 @@ import com.mrbastim.standbymode.data.settings.HomePalette
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.CompositionLocalProvider
@@ -151,12 +152,7 @@ fun SettingsScreen(
                     if (page == SettingsPage.Home) {
                         Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     } else {
-                        TextButton(
-                            onClick = goBack,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) {
-                            Text("‹  " + stringResource(R.string.about_back), color = scheme.primary)
-                        }
+                        SettingsBackButton(goBack)
                         Text(stringResource(page.title), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.headlineSmall)
                     }
                     if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
@@ -413,6 +409,25 @@ private enum class SettingsPage(val title: Int) {
     Protection(R.string.protection_section),
     Behavior(R.string.display_group_behavior),
     About(R.string.about_title),
+}
+
+@Composable
+internal fun SettingsBackButton(onBack: () -> Unit) {
+    TextButton(
+        onClick = onBack,
+        modifier = Modifier.heightIn(min = 48.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+    ) {
+        val tint = MaterialTheme.colorScheme.primary
+        androidx.compose.foundation.Canvas(Modifier.size(16.dp)) {
+            val stroke = 2.dp.toPx()
+            val tip = androidx.compose.ui.geometry.Offset(3.dp.toPx(), center.y)
+            val end = 9.dp.toPx()
+            drawLine(tint, tip, androidx.compose.ui.geometry.Offset(end, 2.dp.toPx()), stroke)
+            drawLine(tint, tip, androidx.compose.ui.geometry.Offset(end, 14.dp.toPx()), stroke)
+        }
+        Text(stringResource(R.string.about_back), color = tint)
+    }
 }
 
 @Composable
