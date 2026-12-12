@@ -1,6 +1,7 @@
 package com.mrbastim.standbymode.ui
 
 import androidx.activity.compose.BackHandler
+import com.mrbastim.standbymode.data.settings.HomePalette
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
@@ -117,6 +118,8 @@ fun SettingsScreen(
     onBatteryWidgetStyleChanged: (BatteryWidgetStyle) -> Unit,
     onWorldClockZoneChanged: (WorldClockZone) -> Unit,
     onWeatherEnabledChanged: (Boolean) -> Unit,
+    onHomePaletteChanged: (HomePalette) -> Unit = {},
+    onStandbyAccentChanged: (ClockColor) -> Unit = {},
     onPreview: () -> Unit,
     onOpenScreenSaverSettings: () -> Unit,
 ) {
@@ -127,261 +130,280 @@ fun SettingsScreen(
     val goBack = {
         page = if (page == SettingsPage.Format) SettingsPage.Appearance else SettingsPage.Home
     }
+    val palette = state.settings.homePalette
+    val scheme = homeColorScheme(palette)
     if (page == SettingsPage.About) {
-        AboutScreen(onBack = goBack)
+        MaterialTheme(colorScheme = scheme) { AboutScreen(onBack = goBack) }
         return
     }
     BackHandler(enabled = page != SettingsPage.Home, onBack = goBack)
     val homeScroll = rememberScrollState()
-    key(page) {
-        val scroll = if (page == SettingsPage.Home) homeScroll else rememberScrollState()
-        Surface(color = Color(0xFF0B0B0D), contentColor = MaterialTheme.colorScheme.onSurface) {
-            Column(
-                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                    .verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                if (page == SettingsPage.Home) {
-                    Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
-                } else {
-                    TextButton(onClick = goBack) {
-                        Text("‹  " + stringResource(R.string.about_back), color = SettingsAccent)
+    MaterialTheme(colorScheme = scheme) {
+        key(page) {
+            val scroll = if (page == SettingsPage.Home) homeScroll else rememberScrollState()
+            Surface(color = scheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
+                Column(
+                    Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+                        .verticalScroll(scroll).padding(horizontal = 20.dp, vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    if (page == SettingsPage.Home) {
+                        Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
+                    } else {
+                        TextButton(onClick = goBack) {
+                            Text("‹  " + stringResource(R.string.about_back), color = scheme.primary)
+                        }
+                        Text(stringResource(page.title), style = MaterialTheme.typography.headlineSmall)
                     }
-                    Text(stringResource(page.title), style = MaterialTheme.typography.headlineSmall)
-                }
-                if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
-                    ClockPreview(state)
-                }
-                when (page) {
-                    SettingsPage.Home -> {
-                        Button(
-                            onClick = onPreview,
-                            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = SettingsAccent, contentColor = Color(0xFF281C10),
-                            ),
-                        ) {
-                            Text(stringResource(R.string.preview_standby), fontSize = 17.sp)
-                        }
-                        SettingsCard {
-                            SettingSwitch(
-                                stringResource(R.string.automatic_activation),
-                                stringResource(R.string.automatic_activation_description),
-                                state.settings.automaticModeEnabled,
-                                onAutomaticModeChanged,
-                            )
-                        }
-                        Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
-                        Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = SettingsAccent, fontSize = 13.sp)
-                        SettingsCard {
-                            PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
-                                page = SettingsPage.Appearance
+                    if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
+                        ClockPreview(state)
+                    }
+                    when (page) {
+                        SettingsPage.Home -> {
+                            Button(
+                                onClick = onPreview,
+                                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = scheme.primary, contentColor = scheme.onPrimary,
+                                ),
+                            ) {
+                                Text(stringResource(R.string.preview_standby), fontSize = 17.sp)
                             }
-                            PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
-                        }
-                        Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = SettingsAccent, fontSize = 13.sp)
-                        SettingsCard {
-                            PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
-                            PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
-                        }
-                        SettingsCard {
-                            PageLink(SettingsPage.About, com.mrbastim.standbymode.BuildConfig.VERSION_NAME) {
-                                page = SettingsPage.About
+                            SettingsCard {
+                                SettingSwitch(
+                                    stringResource(R.string.automatic_activation),
+                                    stringResource(R.string.automatic_activation_description),
+                                    state.settings.automaticModeEnabled,
+                                    onAutomaticModeChanged,
+                                )
                             }
-                        }
-                    }
-                    SettingsPage.Appearance -> {
-                        SettingsCard {
-                            ChoiceSetting(stringResource(R.string.clock_face), context.localizedLabel(state.settings.clockFace),
-                                choices = ClockFace.entries, label = context::localizedLabel, onSelected = onClockFaceChanged)
-                            ChoiceSetting(stringResource(R.string.clock_color), context.localizedLabel(state.settings.clockColor),
-                                choices = ClockColor.entries, label = context::localizedLabel, onSelected = onClockColorChanged)
-                            ChoiceSetting(stringResource(R.string.typography), context.localizedLabel(state.settings.typographyStyle),
-                                choices = TypographyStyle.entries, label = context::localizedLabel, onSelected = onTypographyStyleChanged)
-                        }
-                        SettingsCard {
-                            ChoiceSetting(stringResource(R.string.day_theme), context.localizedLabel(state.settings.dayTheme),
-                                choices = StandByThemeId.entries, label = context::localizedLabel, onSelected = onDayThemeChanged)
-                            ChoiceSetting(stringResource(R.string.night_theme), context.localizedLabel(state.settings.nightTheme),
-                                choices = StandByThemeId.entries.filterNot { it == StandByThemeId.MONO_LIGHT },
-                                label = context::localizedLabel, onSelected = onNightThemeChanged)
-                            ChoiceSetting(stringResource(R.string.background), context.localizedLabel(state.settings.backgroundStyle),
-                                choices = BackgroundStyle.entries, label = context::localizedLabel, onSelected = onBackgroundStyleChanged)
-                            SettingSwitch(
-                                stringResource(R.string.night_mode),
-                                stringResource(R.string.night_mode_description),
-                                state.settings.nightMode,
-                                onNightModeChanged,
-                            )
-                        }
-                        SettingsCard { PageLink(SettingsPage.Format) { page = SettingsPage.Format } }
-                    }
-                    SettingsPage.Format -> SettingsCard {
-                        SettingSwitch(stringResource(R.string.time_24_hour), null, state.settings.use24HourClock, on24HourChanged)
-                        SettingSwitch(stringResource(R.string.show_seconds), null, state.settings.showSeconds, onShowSecondsChanged)
-                        SettingSwitch(stringResource(R.string.show_date), null, state.settings.showDate, onShowDateChanged)
-                        ClockAccessorySetting(state.settings.clockAccessory, onClockAccessoryChanged)
-                        if (state.settings.clockAccessory != ClockAccessory.NONE) {
-                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(stringResource(R.string.clock_accessory_position), Modifier.weight(1f), fontSize = 16.sp)
-                                ClockAccessorySide.entries.forEach { side ->
-                                    val active = state.settings.clockAccessorySide == side
-                                    TextButton(
-                                        onClick = { onClockAccessorySideChanged(side) },
-                                        colors = ButtonDefaults.textButtonColors(
-                                            containerColor = if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
-                                            contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                        ),
-                                        modifier = Modifier.semantics { stateDescription = if (active) context.getString(R.string.clock_accessory_selected) else "" },
-                                    ) {
-                                        Text(stringResource(if (side == ClockAccessorySide.LEFT) R.string.left else R.string.right))
-                                    }
+                            Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                            Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            SettingsCard {
+                                PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
+                                    page = SettingsPage.Appearance
+                                }
+                                PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
+                            }
+                            Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
+                            SettingsCard {
+                                PageLink(SettingsPage.HomeColors, homeThemeName(palette.theme)) { page = SettingsPage.HomeColors }
+                                PageLink(SettingsPage.StandbyColors, context.localizedLabel(state.settings.standbyAccent)) {
+                                    page = SettingsPage.StandbyColors
                                 }
                             }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
-                        }
-
-                    }
-                    SettingsPage.Widgets -> {
-                        SettingsCard {
-                            SettingSwitch(
-                                stringResource(R.string.show_next_alarm),
-                                stringResource(R.string.show_next_alarm_description),
-                                state.settings.showNextAlarm,
-                                onShowNextAlarmChanged,
-                            )
-                            InfoRow(stringResource(R.string.left_stack), state.settings.leftWidgets.joinToString { context.localizedLabel(it) })
-                            InfoRow(stringResource(R.string.right_stack), state.settings.rightWidgets.joinToString { context.localizedLabel(it) })
-                        }
-                        SettingsCard {
-                            ChoiceSetting(stringResource(R.string.clock_widget_style), context.localizedLabel(state.settings.clockWidgetStyle),
-                                choices = ClockWidgetStyle.entries, label = context::localizedLabel, onSelected = onClockWidgetStyleChanged)
-                            ChoiceSetting(stringResource(R.string.date_widget_style), context.localizedLabel(state.settings.dateWidgetStyle),
-                                choices = DateWidgetStyle.entries, label = context::localizedLabel, onSelected = onDateWidgetStyleChanged)
-                            ChoiceSetting(stringResource(R.string.battery_widget_style), context.localizedLabel(state.settings.batteryWidgetStyle),
-                                choices = BatteryWidgetStyle.entries, label = context::localizedLabel, onSelected = onBatteryWidgetStyleChanged)
-                        }
-                        SettingsCard {
-                            CityPickerSetting(
-                                selected = state.settings.worldClockZone,
-                                onSelected = onWorldClockZoneChanged,
-                            )
-                            SettingSwitch(
-                                stringResource(R.string.weather_enabled),
-                                stringResource(R.string.weather_enabled_description),
-                                state.settings.weatherEnabled,
-                                onWeatherEnabledChanged,
-                            )
-                        }
-                        Text(
-                            stringResource(R.string.widget_edit_hint),
-                            modifier = Modifier.padding(top = 10.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp,
-                            lineHeight = 18.sp,
-                        )
-
-                    }
-                    SettingsPage.Protection -> {
-                        val lightAvailable = remember(context) {
-                            context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_LIGHT) != null
-                        }
-
-                        SettingsCard {
-                            SettingSwitch(
-                                stringResource(R.string.protection_enabled),
-                                stringResource(R.string.protection_description),
-                                protection.enabled,
-                                { onDisplayProtectionChanged(protection.copy(enabled = it)) },
-                            )
-                        }
-                        if (protection.enabled) {
+                            Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
                             SettingsCard {
-                                DisplaySettingsGroup(stringResource(R.string.display_group_brightness))
-                                BrightnessControls(protection, onDisplayProtectionChanged)
+                                PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
+                                PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
+                            }
+                            SettingsCard {
+                                PageLink(SettingsPage.About, com.mrbastim.standbymode.BuildConfig.VERSION_NAME) {
+                                    page = SettingsPage.About
+                                }
+                            }
+                        }
+                        SettingsPage.HomeColors -> {
+                            HomeColorPicker(palette, onHomePaletteChanged)
+                        }
+                        SettingsPage.StandbyColors -> {
+                            ClockPreview(state)
+                            SettingsCard {
+                                StandbyColorPicker(R.string.accent_color, state.settings.standbyAccent, onStandbyAccentChanged)
+                                StandbyColorPicker(R.string.clock_color, state.settings.clockColor, onClockColorChanged)
+                            }
+                        }
+                        SettingsPage.Appearance -> {
+                            SettingsCard {
+                                ChoiceSetting(stringResource(R.string.clock_face), context.localizedLabel(state.settings.clockFace),
+                                    choices = ClockFace.entries, label = context::localizedLabel, onSelected = onClockFaceChanged)
+                                ChoiceSetting(stringResource(R.string.typography), context.localizedLabel(state.settings.typographyStyle),
+                                    choices = TypographyStyle.entries, label = context::localizedLabel, onSelected = onTypographyStyleChanged)
+                            }
+                            SettingsCard {
+                                ChoiceSetting(stringResource(R.string.day_theme), context.localizedLabel(state.settings.dayTheme),
+                                    choices = StandByThemeId.entries, label = context::localizedLabel, onSelected = onDayThemeChanged)
+                                ChoiceSetting(stringResource(R.string.night_theme), context.localizedLabel(state.settings.nightTheme),
+                                    choices = StandByThemeId.entries.filterNot { it == StandByThemeId.MONO_LIGHT },
+                                    label = context::localizedLabel, onSelected = onNightThemeChanged)
+                                ChoiceSetting(stringResource(R.string.background), context.localizedLabel(state.settings.backgroundStyle),
+                                    choices = BackgroundStyle.entries, label = context::localizedLabel, onSelected = onBackgroundStyleChanged)
                                 SettingSwitch(
-                                    stringResource(R.string.protection_light),
-                                    stringResource(
-                                        if (lightAvailable) R.string.protection_light_description
-                                        else R.string.protection_no_sensor
-                                    ),
-                                    protection.ambientLight && lightAvailable,
-                                    { onDisplayProtectionChanged(protection.copy(ambientLight = it)) },
-                                    enabled = lightAvailable,
+                                    stringResource(R.string.night_mode),
+                                    stringResource(R.string.night_mode_description),
+                                    state.settings.nightMode,
+                                    onNightModeChanged,
                                 )
                             }
-                            SettingsCard { DimmingControls(protection, onDisplayProtectionChanged) }
+                            SettingsCard { PageLink(SettingsPage.Format) { page = SettingsPage.Format } }
                         }
-                        SettingsCard {
-                            DisplaySettingsGroup(stringResource(R.string.display_group_anti_burn_in))
-                            SettingSwitch(
-                                stringResource(R.string.burn_in_protection),
-                                stringResource(R.string.burn_in_protection_description),
-                                state.settings.burnInProtection,
-                                onBurnInProtectionChanged,
-                            )
+                        SettingsPage.Format -> SettingsCard {
+                            SettingSwitch(stringResource(R.string.time_24_hour), null, state.settings.use24HourClock, on24HourChanged)
+                            SettingSwitch(stringResource(R.string.show_seconds), null, state.settings.showSeconds, onShowSecondsChanged)
+                            SettingSwitch(stringResource(R.string.show_date), null, state.settings.showDate, onShowDateChanged)
+                            ClockAccessorySetting(state.settings.clockAccessory, onClockAccessoryChanged)
+                            if (state.settings.clockAccessory != ClockAccessory.NONE) {
+                                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text(stringResource(R.string.clock_accessory_position), Modifier.weight(1f), fontSize = 16.sp)
+                                    ClockAccessorySide.entries.forEach { side ->
+                                        val active = state.settings.clockAccessorySide == side
+                                        TextButton(
+                                            onClick = { onClockAccessorySideChanged(side) },
+                                            colors = ButtonDefaults.textButtonColors(
+                                                containerColor = if (active) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent,
+                                                contentColor = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                            ),
+                                            modifier = Modifier.semantics { stateDescription = if (active) context.getString(R.string.clock_accessory_selected) else "" },
+                                        ) {
+                                            Text(stringResource(if (side == ClockAccessorySide.LEFT) R.string.left else R.string.right))
+                                        }
+                                    }
+                                }
+                                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                            }
+
                         }
-                    }
-                    SettingsPage.Behavior -> {
-                        SettingsCard {
-                            SettingSwitch(
-                                stringResource(R.string.keep_screen_awake),
-                                stringResource(R.string.keep_screen_awake_description),
-                                state.settings.keepScreenAwake,
-                                onKeepAwakeChanged,
+                        SettingsPage.Widgets -> {
+                            SettingsCard {
+                                SettingSwitch(
+                                    stringResource(R.string.show_next_alarm),
+                                    stringResource(R.string.show_next_alarm_description),
+                                    state.settings.showNextAlarm,
+                                    onShowNextAlarmChanged,
+                                )
+                                InfoRow(stringResource(R.string.left_stack), state.settings.leftWidgets.joinToString { context.localizedLabel(it) })
+                                InfoRow(stringResource(R.string.right_stack), state.settings.rightWidgets.joinToString { context.localizedLabel(it) })
+                            }
+                            SettingsCard {
+                                ChoiceSetting(stringResource(R.string.clock_widget_style), context.localizedLabel(state.settings.clockWidgetStyle),
+                                    choices = ClockWidgetStyle.entries, label = context::localizedLabel, onSelected = onClockWidgetStyleChanged)
+                                ChoiceSetting(stringResource(R.string.date_widget_style), context.localizedLabel(state.settings.dateWidgetStyle),
+                                    choices = DateWidgetStyle.entries, label = context::localizedLabel, onSelected = onDateWidgetStyleChanged)
+                                ChoiceSetting(stringResource(R.string.battery_widget_style), context.localizedLabel(state.settings.batteryWidgetStyle),
+                                    choices = BatteryWidgetStyle.entries, label = context::localizedLabel, onSelected = onBatteryWidgetStyleChanged)
+                            }
+                            SettingsCard {
+                                CityPickerSetting(
+                                    selected = state.settings.worldClockZone,
+                                    onSelected = onWorldClockZoneChanged,
+                                )
+                                SettingSwitch(
+                                    stringResource(R.string.weather_enabled),
+                                    stringResource(R.string.weather_enabled_description),
+                                    state.settings.weatherEnabled,
+                                    onWeatherEnabledChanged,
+                                )
+                            }
+                            Text(
+                                stringResource(R.string.widget_edit_hint),
+                                modifier = Modifier.padding(top = 10.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                lineHeight = 18.sp,
                             )
-                            ChoiceSetting(
-                                title = stringResource(R.string.screen_timeout),
-                                value = context.localizedLabel(state.settings.screenTimeout),
-                                enabled = !state.settings.keepScreenAwake,
-                                choices = ScreenTimeout.entries,
-                                label = context::localizedLabel,
-                                onSelected = onScreenTimeoutChanged,
-                            )
+
+                        }
+                        SettingsPage.Protection -> {
+                            val lightAvailable = remember(context) {
+                                context.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_LIGHT) != null
+                            }
+
+                            SettingsCard {
+                                SettingSwitch(
+                                    stringResource(R.string.protection_enabled),
+                                    stringResource(R.string.protection_description),
+                                    protection.enabled,
+                                    { onDisplayProtectionChanged(protection.copy(enabled = it)) },
+                                )
+                            }
                             if (protection.enabled) {
-                                ChoiceSetting(
-                                    title = stringResource(R.string.protection_release),
-                                    value = if (protection.releaseAfterMinutes == 0)
-                                        stringResource(R.string.protection_disabled)
-                                    else stringResource(R.string.protection_minutes, protection.releaseAfterMinutes),
-                                    choices = listOf(0, 15, 30, 60, 120, 240, 480, 720),
-                                    label = {
-                                        if (it == 0) context.getString(R.string.protection_disabled)
-                                        else context.getString(R.string.protection_minutes, it)
-                                    },
-                                    onSelected = {
-                                        onDisplayProtectionChanged(protection.copy(releaseAfterMinutes = it))
-                                    },
-                                    description = stringResource(R.string.protection_release_description),
+                                SettingsCard {
+                                    DisplaySettingsGroup(stringResource(R.string.display_group_brightness))
+                                    BrightnessControls(protection, onDisplayProtectionChanged)
+                                    SettingSwitch(
+                                        stringResource(R.string.protection_light),
+                                        stringResource(
+                                            if (lightAvailable) R.string.protection_light_description
+                                            else R.string.protection_no_sensor
+                                        ),
+                                        protection.ambientLight && lightAvailable,
+                                        { onDisplayProtectionChanged(protection.copy(ambientLight = it)) },
+                                        enabled = lightAvailable,
+                                    )
+                                }
+                                SettingsCard { DimmingControls(protection, onDisplayProtectionChanged) }
+                            }
+                            SettingsCard {
+                                DisplaySettingsGroup(stringResource(R.string.display_group_anti_burn_in))
+                                SettingSwitch(
+                                    stringResource(R.string.burn_in_protection),
+                                    stringResource(R.string.burn_in_protection_description),
+                                    state.settings.burnInProtection,
+                                    onBurnInProtectionChanged,
                                 )
                             }
                         }
-                        SettingsSection(stringResource(R.string.section_system))
-                        SettingsOutlineButton(onClick = onOpenScreenSaverSettings) {
-                            Text(stringResource(R.string.open_screen_saver_settings))
+                        SettingsPage.Behavior -> {
+                            SettingsCard {
+                                SettingSwitch(
+                                    stringResource(R.string.keep_screen_awake),
+                                    stringResource(R.string.keep_screen_awake_description),
+                                    state.settings.keepScreenAwake,
+                                    onKeepAwakeChanged,
+                                )
+                                ChoiceSetting(
+                                    title = stringResource(R.string.screen_timeout),
+                                    value = context.localizedLabel(state.settings.screenTimeout),
+                                    enabled = !state.settings.keepScreenAwake,
+                                    choices = ScreenTimeout.entries,
+                                    label = context::localizedLabel,
+                                    onSelected = onScreenTimeoutChanged,
+                                )
+                                if (protection.enabled) {
+                                    ChoiceSetting(
+                                        title = stringResource(R.string.protection_release),
+                                        value = if (protection.releaseAfterMinutes == 0)
+                                            stringResource(R.string.protection_disabled)
+                                        else stringResource(R.string.protection_minutes, protection.releaseAfterMinutes),
+                                        choices = listOf(0, 15, 30, 60, 120, 240, 480, 720),
+                                        label = {
+                                            if (it == 0) context.getString(R.string.protection_disabled)
+                                            else context.getString(R.string.protection_minutes, it)
+                                        },
+                                        onSelected = {
+                                            onDisplayProtectionChanged(protection.copy(releaseAfterMinutes = it))
+                                        },
+                                        description = stringResource(R.string.protection_release_description),
+                                    )
+                                }
+                            }
+                            SettingsSection(stringResource(R.string.section_system))
+                            SettingsOutlineButton(onClick = onOpenScreenSaverSettings) {
+                                Text(stringResource(R.string.open_screen_saver_settings))
+                            }
+
+                            Text(
+                                stringResource(R.string.background_launch_explanation),
+                                modifier = Modifier.padding(top = 12.dp),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                            )
+
                         }
-
-                        Text(
-                            stringResource(R.string.background_launch_explanation),
-                            modifier = Modifier.padding(top = 12.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
-                        )
-
+                        SettingsPage.About -> Unit
                     }
-                    SettingsPage.About -> Unit
                 }
             }
         }
     }
 }
 
-private val SettingsAccent = Color(0xFFF4C895)
-
 private enum class SettingsPage(val title: Int) {
     Home(R.string.app_name),
+    HomeColors(R.string.home_colors),
+    StandbyColors(R.string.standby_colors),
     Appearance(R.string.settings_clock),
     Format(R.string.settings_format),
     Widgets(R.string.widgets),
@@ -391,10 +413,10 @@ private enum class SettingsPage(val title: Int) {
 }
 
 @Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
+internal fun SettingsCard(content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        color = Color(0xFF1B1B1E),
+        color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         shape = RoundedCornerShape(18.dp),
     ) {

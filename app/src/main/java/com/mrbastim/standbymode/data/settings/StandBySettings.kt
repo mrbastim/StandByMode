@@ -1,5 +1,13 @@
 package com.mrbastim.standbymode.data.settings
 
+data class HomePalette(
+    val theme: StandByThemeId = StandByThemeId.CLASSIC,
+    val background: Long = 0xFF000000,
+    val primary: Long = 0xFFFFFFFF,
+    val secondary: Long = 0xFFBDBDBD,
+    val accent: Long = 0xFFFFFFFF,
+)
+
 data class StandBySettings(
     val displayProtection: DisplayProtectionSettings = DisplayProtectionSettings(),
     val automaticModeEnabled: Boolean = true,
@@ -28,6 +36,8 @@ data class StandBySettings(
     val batteryWidgetStyle: BatteryWidgetStyle = BatteryWidgetStyle.CIRCULAR,
     val worldClockZone: WorldClockZone = WorldClockZone.UTC,
     val weatherEnabled: Boolean = false,
+    val homePalette: HomePalette = HomePalette(),
+    val standbyAccent: ClockColor = ClockColor.INHERIT,
     val leftActiveWidget: StandByWidgetType? = null,
     val rightActiveWidget: StandByWidgetType? = null,
     val leftWidgets: List<StandByWidgetType> = listOf(

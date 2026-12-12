@@ -114,6 +114,8 @@ class MainActivity : ComponentActivity() {
                             onBatteryWidgetStyleChanged = viewModel::setBatteryWidgetStyle,
                             onWorldClockZoneChanged = viewModel::setWorldClockZone,
                             onWeatherEnabledChanged = viewModel::setWeatherEnabled,
+                            onHomePaletteChanged = viewModel::setHomePalette,
+                            onStandbyAccentChanged = viewModel::setStandbyAccent,
                             onPreview = viewModel::startPreview,
                             onOpenScreenSaverSettings = ::openScreenSaverSettings,
                         )

@@ -249,4 +249,8 @@
     <string name="calendar_previous_month">Önceki ay</string>
     <string name="calendar_next_month">Sonraki ay</string>
     <string name="calendar_today">Bugün</string>
+    <string name="settings_colors">Renkler</string>
+    <string name="home_colors">Ana ekran</string>
+    <string name="standby_colors">StandBy modu</string>
+    <string name="home_monochrome">Siyah beyaz</string>
 </resources>
