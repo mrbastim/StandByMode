@@ -272,6 +272,7 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun toggleWidget(column: WidgetColumn, widget: StandByWidgetType) {
+        if (widget.retired) return
         val key = if (column == WidgetColumn.LEFT) Keys.leftWidgets else Keys.rightWidgets
         val defaults = if (column == WidgetColumn.LEFT) defaultLeftWidgets else defaultRightWidgets
         context.settingsDataStore.edit { preferences ->

@@ -15,6 +15,10 @@ class WidgetPersistenceAndroidTest {
     @Test fun selectedWidgetTypesRoundTripIndependentlyAndSurviveReorder() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val repo = SettingsRepository(context)
+        // Exercise reordering even with the new single-widget default.
+        if (repo.settings.first().leftWidgets.size == 1) {
+            repo.toggleWidget(WidgetColumn.LEFT, StandByWidgetType.STOPWATCH)
+        }
         val before = repo.settings.first()
         val left = before.leftWidgets.last()
         val right = before.rightWidgets.last()
@@ -35,7 +39,7 @@ class WidgetPersistenceAndroidTest {
         }
     }
 
-    @Test fun everyUniqueWidgetCanBeStoredInBothStacks() = runBlocking {
+    @Test fun bothStacksPersistEveryAvailableWidgetAndRejectRetiredTypes() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val repo = SettingsRepository(context)
         for (column in WidgetColumn.entries) {
@@ -46,9 +50,24 @@ class WidgetPersistenceAndroidTest {
             }
         }
         val restored = SettingsRepository(context).settings.first()
+        val available = StandByWidgetType.entries.toSet() - setOf(
+            StandByWidgetType.BATTERY, StandByWidgetType.CHARGING,
+        )
         for (stack in listOf(restored.leftWidgets, restored.rightWidgets)) {
-            assertEquals(StandByWidgetType.entries.size, stack.size)
-            assertEquals(StandByWidgetType.entries.toSet(), stack.toSet())
+            assertEquals(available.size, stack.size)
+            assertEquals(available, stack.toSet())
         }
+    }
+
+    @Test fun stripPreferencesRoundTripAndControlWeatherRequests() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val repo = SettingsRepository(context)
+        val strip = StripOptions(BatteryDisplay.NUMBER, WeatherDisplay.STRIP, false, Motion.MINIMAL)
+        repo.setStrip(strip)
+        val restored = SettingsRepository(context).settings.first()
+        assertEquals(strip, restored.strip)
+        assertTrue(restored.weatherEnabled)
+        repo.setStrip(strip.copy(weather = WeatherDisplay.HIDDEN))
+        assertFalse(repo.settings.first().weatherEnabled)
     }
 }
