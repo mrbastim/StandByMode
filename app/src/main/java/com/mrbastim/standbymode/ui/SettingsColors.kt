@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -11,7 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -152,10 +157,32 @@ private fun Swatches(
                 }
                 Box(Modifier.size(30.dp).background(Color(argb), CircleShape)
                     .border(1.dp, Color.Gray, CircleShape), contentAlignment = Alignment.Center) {
-                    if (argb == 0L) Text("↺")
+                    if (argb == 0L) ThemeResetIcon()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ThemeResetIcon() {
+    val tint = MaterialTheme.colorScheme.onSurface
+    Canvas(Modifier.size(22.dp)) {
+        val radius = size.minDimension * 0.36f
+        val stroke = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawArc(
+            color = tint,
+            startAngle = 180f,
+            sweepAngle = 300f,
+            useCenter = false,
+            topLeft = center - Offset(radius, radius),
+            size = Size(radius * 2, radius * 2),
+            style = stroke,
+        )
+        val tip = center - Offset(radius, 0f)
+        val arm = radius * 0.52f
+        drawLine(tint, tip, tip + Offset(0f, -arm), stroke.width, StrokeCap.Round)
+        drawLine(tint, tip, tip + Offset(arm, 0f), stroke.width, StrokeCap.Round)
     }
 }
 
