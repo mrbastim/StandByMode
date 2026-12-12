@@ -9,7 +9,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -42,7 +40,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -115,14 +112,18 @@ private fun StandByDisplayContent(
     weather: WeatherState,
     actions: StandByActions,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 4 })
+    val pagerState = rememberPagerState(
+        initialPage = if (actions.onExitPreview != null) 1 else 0,
+        pageCount = { 4 },
+    )
     var editingStack by remember { mutableStateOf<WidgetColumn?>(null) }
     var editingClock by remember { mutableStateOf(false) }
     var indicatorVisible by remember { mutableStateOf(false) }
     val theme = LocalStandByTheme.current
-    var lastInteraction by remember { mutableLongStateOf(0L) }
+    var lastInteraction by remember { mutableLongStateOf(SystemClock.uptimeMillis()) }
     var activityExitVisible by remember { mutableStateOf(false) }
-    val canExitStandBy = actions.onExitStandBy != null
+    val activityExit = actions.onExitPreview ?: actions.onExitStandBy
+    val canExitStandBy = activityExit != null
 
     LaunchedEffect(lastInteraction, canExitStandBy) {
         if (canExitStandBy && lastInteraction != 0L) {
@@ -189,22 +190,7 @@ private fun StandByDisplayContent(
             }
         }
 
-        actions.onExitPreview?.let { exit ->
-            val exitPreviewLabel = stringResource(R.string.exit_preview)
-            Text(
-                text = "×",
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .minimumInteractiveComponentSize()
-                    .semantics { contentDescription = exitPreviewLabel }
-                    .clickable(role = Role.Button, onClick = exit)
-                    .padding(14.dp),
-                color = theme.secondary.copy(alpha = 0.55f),
-                fontSize = 26.sp,
-            )
-        }
-
-        val exit = actions.onDismissDream ?: actions.onExitStandBy?.takeIf { activityExitVisible }
+        val exit = actions.onDismissDream ?: activityExit?.takeIf { activityExitVisible }
         exit?.let { dismiss ->
             StandByExitButton(
                 onClick = dismiss,
