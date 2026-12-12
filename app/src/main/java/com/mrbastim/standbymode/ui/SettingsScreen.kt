@@ -84,7 +84,6 @@ import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
 import com.mrbastim.standbymode.data.settings.ScreenTimeout
@@ -116,10 +115,8 @@ fun SettingsScreen(
     onTypographyStyleChanged: (TypographyStyle) -> Unit,
     onClockWidgetStyleChanged: (ClockWidgetStyle) -> Unit,
     onDateWidgetStyleChanged: (DateWidgetStyle) -> Unit,
-    onBatteryWidgetStyleChanged: (BatteryWidgetStyle) -> Unit,
     onWorldClockZoneChanged: (WorldClockZone) -> Unit,
     onStrip: (com.mrbastim.standbymode.data.settings.StripOptions) -> Unit = {},
-    onWeatherEnabledChanged: (Boolean) -> Unit,
     onHomePaletteChanged: (HomePalette) -> Unit = {},
     onStandbyAccentChanged: (ClockColor) -> Unit = {},
     onPreview: () -> Unit,
@@ -457,13 +454,13 @@ private fun PageLink(page: SettingsPage, value: String = "", onClick: () -> Unit
 }
 
 @Composable
-internal fun ClockPreview(state: StandByUiState) {
+internal fun ClockPreview(state: StandByUiState, studio: Boolean = false) {
     BoxWithConstraints(
-        Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp))
+        (if (studio) Modifier.fillMaxSize() else Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp)))
             .clearAndSetSemantics { },
     ) {
         // Render the same clock at landscape dimensions inside the small card.
-        val previewDensity = Density(constraints.maxWidth / 844f, fontScale = 1f)
+        val previewDensity = Density(minOf(constraints.maxWidth / 844f, constraints.maxHeight / 390f).coerceAtLeast(.1f), fontScale = 1f)
         CompositionLocalProvider(LocalDensity provides previewDensity) {
             StandByThemeProvider(state.settings) {
                 ThemedBackground(state.settings) {
@@ -937,9 +934,7 @@ private fun SettingsScreenPreview() {
             onTypographyStyleChanged = {},
             onClockWidgetStyleChanged = {},
             onDateWidgetStyleChanged = {},
-            onBatteryWidgetStyleChanged = {},
             onWorldClockZoneChanged = {},
-            onWeatherEnabledChanged = {},
             onPreview = {},
             onOpenScreenSaverSettings = {},
         )

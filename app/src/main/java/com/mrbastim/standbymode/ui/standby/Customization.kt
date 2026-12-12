@@ -57,7 +57,6 @@ import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
 import com.mrbastim.standbymode.data.settings.StandByThemeId
@@ -75,7 +74,6 @@ fun StackEditor(
     onMoveWidget: (WidgetColumn, Int, Int) -> Unit,
     onClockStyleChanged: (ClockWidgetStyle) -> Unit,
     onDateStyleChanged: (DateWidgetStyle) -> Unit,
-    onBatteryStyleChanged: (BatteryWidgetStyle) -> Unit,
     onSelectColumn: (WidgetColumn) -> Unit,
     onDone: () -> Unit,
 ) {
@@ -197,9 +195,6 @@ fun StackEditor(
                                     }
                                     StandByWidgetType.DATE -> StyleAction(context.localizedLabel(settings.dateWidgetStyle)) {
                                         onDateStyleChanged(settings.dateWidgetStyle.next())
-                                    }
-                                    StandByWidgetType.BATTERY -> StyleAction(context.localizedLabel(settings.batteryWidgetStyle)) {
-                                        onBatteryStyleChanged(settings.batteryWidgetStyle.next())
                                     }
                                     else -> Unit
                                 }
@@ -375,9 +370,9 @@ private fun ClockCustomizerContent(
     val tabs = listOf(R.string.studio_theme, R.string.clock_face, R.string.studio_format, R.string.studio_strip)
     Column(Modifier.fillMaxSize().background(theme.background)) {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            com.mrbastim.standbymode.ui.ClockPreview(preview.copy(settings = settings))
+            com.mrbastim.standbymode.ui.ClockPreview(preview.copy(settings = settings), studio = true)
         }
-        androidx.compose.material3.CompositionLocalProviderPlaceholder
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides theme.primary) {
         Column(Modifier.fillMaxWidth().background(theme.primary.copy(alpha = .055f))
             .padding(horizontal = 16.dp)) {
             androidx.compose.foundation.layout.BoxWithConstraints {
@@ -388,8 +383,6 @@ private fun ClockCustomizerContent(
                         when (tab) {
                             0 -> {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-
-
                                     TextButton(onClick = { onEditingNightChanged(false) }) {
                                         Text(stringResource(R.string.day), color = if (!editingNight) theme.accent else theme.secondary)
                                     }

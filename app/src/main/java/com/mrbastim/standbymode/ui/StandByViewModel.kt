@@ -9,7 +9,6 @@ import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.HomePalette
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
 import com.mrbastim.standbymode.data.settings.StandByThemeId
@@ -144,10 +143,8 @@ class StandByViewModel(
     fun setTypographyStyle(value: TypographyStyle) = update { setTypographyStyle(value) }
     fun setClockWidgetStyle(value: ClockWidgetStyle) = update { setClockWidgetStyle(value) }
     fun setDateWidgetStyle(value: DateWidgetStyle) = update { setDateWidgetStyle(value) }
-    fun setBatteryWidgetStyle(value: BatteryWidgetStyle) = update { setBatteryWidgetStyle(value) }
     fun setWorldClockZone(value: WorldClockZone) = update { setWorldClockZone(value) }
     fun setStrip(value: com.mrbastim.standbymode.data.settings.StripOptions) = update { setStrip(value) }
-    fun setWeatherEnabled(value: Boolean) = update { setWeatherEnabled(value) }
     fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) =
         update { setCustomColors(background, primary, secondary, accent) }
     fun setScreenTimeout(value: ScreenTimeout) = update { setScreenTimeout(value) }

@@ -111,7 +111,6 @@ class SettingsRepository(private val context: Context) {
         val customAccent = longPreferencesKey("custom_accent")
         val clockWidgetStyle = stringPreferencesKey("clock_widget_style")
         val dateWidgetStyle = stringPreferencesKey("date_widget_style")
-        val batteryWidgetStyle = stringPreferencesKey("battery_widget_style")
         val worldClockZone = stringPreferencesKey("world_clock_zone")
         val battery = stringPreferencesKey("strip_battery")
         val music = booleanPreferencesKey("strip_music")
@@ -173,10 +172,6 @@ class SettingsRepository(private val context: Context) {
                 customAccent = preferences[Keys.customAccent] ?: 0xFFFF9F0A,
                 clockWidgetStyle = enumValue(preferences[Keys.clockWidgetStyle], ClockWidgetStyle.MINIMAL),
                 dateWidgetStyle = enumValue(preferences[Keys.dateWidgetStyle], DateWidgetStyle.EDITORIAL),
-                batteryWidgetStyle = enumValue(
-                    preferences[Keys.batteryWidgetStyle],
-                    BatteryWidgetStyle.CIRCULAR,
-                ),
                 worldClockZone = enumValue(preferences[Keys.worldClockZone], WorldClockZone.UTC),
                 strip = StripOptions(
                     battery = enumValue(preferences[Keys.battery], BatteryDisplay.CAPSULE),
@@ -251,7 +246,6 @@ class SettingsRepository(private val context: Context) {
     suspend fun setTypographyStyle(style: TypographyStyle) = setEnum(Keys.typographyStyle, style)
     suspend fun setClockWidgetStyle(style: ClockWidgetStyle) = setEnum(Keys.clockWidgetStyle, style)
     suspend fun setDateWidgetStyle(style: DateWidgetStyle) = setEnum(Keys.dateWidgetStyle, style)
-    suspend fun setBatteryWidgetStyle(style: BatteryWidgetStyle) = setEnum(Keys.batteryWidgetStyle, style)
     suspend fun setWorldClockZone(zone: WorldClockZone) = setEnum(Keys.worldClockZone, zone)
     suspend fun setStrip(value: StripOptions) {
         context.settingsDataStore.edit {
@@ -263,7 +257,6 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
-    suspend fun setWeatherEnabled(enabled: Boolean) = update(Keys.weatherEnabled, enabled)
 
     suspend fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) {
         context.settingsDataStore.edit {

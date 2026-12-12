@@ -163,7 +163,7 @@ private fun StandByDisplayContent(
                     userScrollEnabled = editingStack == null && !editingClock,
                 ) { page ->
                     when (page) {
-                        0 -> DualWidgetPage(settings, charging, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                        0 -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
                             editingStack = it
                         }
                         1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
@@ -220,7 +220,6 @@ private fun StandByDisplayContent(
                     onMoveWidget = actions.onMoveWidget ?: { _, _, _ -> },
                     onClockStyleChanged = actions.onClockWidgetStyleChanged ?: {},
                     onDateStyleChanged = actions.onDateWidgetStyleChanged ?: {},
-                    onBatteryStyleChanged = actions.onBatteryWidgetStyleChanged ?: {},
                     onSelectColumn = { editingStack = it },
                     onDone = { editingStack = null },
                 )

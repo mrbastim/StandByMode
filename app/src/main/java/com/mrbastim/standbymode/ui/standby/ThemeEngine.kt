@@ -174,7 +174,20 @@ fun StandByThemeProvider(
     content: @Composable () -> Unit,
 ) {
     val tokens = resolveStandByTheme(settings, dayThemeOverride, nightThemeOverride)
-    CompositionLocalProvider(LocalStandByTheme provides tokens) {
+    val duration = motionMs(settings)
+    @Composable
+    fun transition(color: Color) = androidx.compose.animation.animateColorAsState(
+        color, androidx.compose.animation.core.tween(duration), label = "StandBy palette",
+    ).value
+    val palette = tokens.copy(
+        background = transition(tokens.background),
+        primary = transition(tokens.primary),
+        secondary = transition(tokens.secondary),
+        accent = transition(tokens.accent),
+        clockPrimary = transition(tokens.clockPrimary),
+        clockSecondary = transition(tokens.clockSecondary),
+    )
+    CompositionLocalProvider(LocalStandByTheme provides palette) {
         content()
     }
 }

@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.mrbastim.standbymode.R
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockFace
@@ -85,12 +84,6 @@ fun DateWidgetStyle.labelRes(): Int = when (this) {
 }
 
 @StringRes
-fun BatteryWidgetStyle.labelRes(): Int = when (this) {
-    BatteryWidgetStyle.CIRCULAR -> R.string.style_circular
-    BatteryWidgetStyle.HORIZONTAL -> R.string.style_horizontal
-    BatteryWidgetStyle.PERCENTAGE -> R.string.style_large_percentage
-    BatteryWidgetStyle.MINIMAL -> R.string.style_minimal_icon
-}
 
 @StringRes
 fun StandByWidgetType.labelRes(): Int = when (this) {
@@ -155,7 +148,6 @@ fun Context.localizedLabel(value: Any): String = getString(
         is TypographyStyle -> value.labelRes()
         is ClockWidgetStyle -> value.labelRes()
         is DateWidgetStyle -> value.labelRes()
-        is BatteryWidgetStyle -> value.labelRes()
         is StandByWidgetType -> value.labelRes()
         is ScreenTimeout -> value.labelRes()
         is WorldClockZone -> value.labelRes()

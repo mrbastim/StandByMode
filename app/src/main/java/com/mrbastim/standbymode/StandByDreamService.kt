@@ -183,9 +183,6 @@ class StandByDreamService : DreamService(), LifecycleOwner, ViewModelStoreOwner,
                                     onDateWidgetStyleChanged = { value ->
                                         serviceScope.launch { settingsRepository.setDateWidgetStyle(value) }
                                     },
-                                    onStrip = { value -> serviceScope.launch { settingsRepository.setStrip(value) } },
-                                    onBatteryWidgetStyleChanged = { value ->
-                                        serviceScope.launch { settingsRepository.setBatteryWidgetStyle(value) }
                                     },
                                 ),
                             )

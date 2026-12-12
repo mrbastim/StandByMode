@@ -87,7 +87,6 @@ class MainActivity : ComponentActivity() {
                             onClockWidgetStyleChanged = viewModel::setClockWidgetStyle,
                             onDateWidgetStyleChanged = viewModel::setDateWidgetStyle,
                             onStrip = viewModel::setStrip,
-                            onBatteryWidgetStyleChanged = viewModel::setBatteryWidgetStyle,
                         ),
                     ) {
                         SettingsScreen(
@@ -113,9 +112,7 @@ class MainActivity : ComponentActivity() {
                             onClockWidgetStyleChanged = viewModel::setClockWidgetStyle,
                             onDateWidgetStyleChanged = viewModel::setDateWidgetStyle,
                             onStrip = viewModel::setStrip,
-                            onBatteryWidgetStyleChanged = viewModel::setBatteryWidgetStyle,
                             onWorldClockZoneChanged = viewModel::setWorldClockZone,
-                            onWeatherEnabledChanged = viewModel::setWeatherEnabled,
                             onHomePaletteChanged = viewModel::setHomePalette,
                             onStandbyAccentChanged = viewModel::setStandbyAccent,
                             onPreview = viewModel::startPreview,

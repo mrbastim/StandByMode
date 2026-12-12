@@ -19,7 +19,6 @@ import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
@@ -53,7 +52,6 @@ data class StandByActions(
     val onCustomColorsChanged: ((Long, Long, Long, Long) -> Unit)? = null,
     val onClockWidgetStyleChanged: ((ClockWidgetStyle) -> Unit)? = null,
     val onDateWidgetStyleChanged: ((DateWidgetStyle) -> Unit)? = null,
-    val onBatteryWidgetStyleChanged: ((BatteryWidgetStyle) -> Unit)? = null,
     val onDismissDream: (() -> Unit)? = null,
     val onExitStandBy: (() -> Unit)? = null,
 )

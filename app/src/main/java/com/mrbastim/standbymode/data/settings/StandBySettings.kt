@@ -33,7 +33,6 @@ data class StandBySettings(
     val customAccent: Long = 0xFFFF9F0A,
     val clockWidgetStyle: ClockWidgetStyle = ClockWidgetStyle.MINIMAL,
     val dateWidgetStyle: DateWidgetStyle = DateWidgetStyle.EDITORIAL,
-    val batteryWidgetStyle: BatteryWidgetStyle = BatteryWidgetStyle.CIRCULAR,
     val worldClockZone: WorldClockZone = WorldClockZone.UTC,
     val strip: StripOptions = StripOptions(),
     val weatherEnabled: Boolean = false,
@@ -102,10 +101,6 @@ enum class ClockWidgetStyle(val label: String) {
 
 enum class DateWidgetStyle(val label: String) {
     NUMERIC("Numeric"), EDITORIAL("Editorial"), CALENDAR("Calendar"), MINIMAL("Ultra-minimal")
-}
-
-enum class BatteryWidgetStyle(val label: String) {
-    CIRCULAR("Circular"), HORIZONTAL("Horizontal"), PERCENTAGE("Large percentage"), MINIMAL("Minimal icon")
 }
 
 enum class StandByWidgetType(val label: String) {
