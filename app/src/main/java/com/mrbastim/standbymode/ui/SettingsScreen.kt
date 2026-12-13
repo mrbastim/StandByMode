@@ -21,6 +21,7 @@ import com.mrbastim.standbymode.ui.standby.ThemedBackground
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
@@ -151,24 +152,23 @@ fun SettingsScreen(
                         Text(stringResource(R.string.app_name), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Medium)
                     } else {
                         SettingsBackButton(goBack)
-                        Text(stringResource(page.title), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(page.title), Modifier.fillMaxWidth(), fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
                     }
                     if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
                         ClockPreview(state)
                     }
                     when (page) {
                         SettingsPage.Home -> {
-                            val outlined = palette.theme == StandByThemeId.CLASSIC
                             Button(
                                 onClick = onPreview,
-                                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 54.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = scheme.primary, contentColor = scheme.onPrimary,
                                 ),
                             ) {
                                 Text(stringResource(R.string.preview_standby), fontSize = 17.sp)
                             }
-                            SettingsCard(outlined = outlined) {
+                            SettingsCard {
                                 SettingSwitch(
                                     stringResource(R.string.automatic_activation),
                                     stringResource(R.string.automatic_activation_description),
@@ -178,25 +178,25 @@ fun SettingsScreen(
                             }
                             Text(statusText(state), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                             Text(stringResource(R.string.section_appearance), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard(outlined = outlined) {
+                            SettingsCard {
                                 PageLink(SettingsPage.Appearance, context.localizedLabel(state.settings.clockFace)) {
                                     page = SettingsPage.Appearance
                                 }
                                 PageLink(SettingsPage.Widgets) { page = SettingsPage.Widgets }
                             }
                             Text(stringResource(R.string.settings_colors), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard(outlined = outlined) {
+                            SettingsCard {
                                 PageLink(SettingsPage.HomeColors, homeThemeName(palette.theme)) { page = SettingsPage.HomeColors }
                                 PageLink(SettingsPage.StandbyColors, context.localizedLabel(state.settings.standbyAccent)) {
                                     page = SettingsPage.StandbyColors
                                 }
                             }
                             Text(stringResource(R.string.settings_display), Modifier.fillMaxWidth(), color = scheme.primary, fontSize = 13.sp)
-                            SettingsCard(outlined = outlined) {
+                            SettingsCard {
                                 PageLink(SettingsPage.Protection) { page = SettingsPage.Protection }
                                 PageLink(SettingsPage.Behavior) { page = SettingsPage.Behavior }
                             }
-                            SettingsCard(outlined = outlined) {
+                            SettingsCard {
                                 PageLink(SettingsPage.About, com.mrbastim.standbymode.BuildConfig.VERSION_NAME) {
                                     page = SettingsPage.About
                                 }
@@ -284,6 +284,9 @@ fun SettingsScreen(
                                     selected = state.settings.worldClockZone,
                                     onSelected = onWorldClockZoneChanged,
                                 )
+                            }
+                            SettingsSection(stringResource(R.string.studio_strip))
+                            SettingsCard {
                                 com.mrbastim.standbymode.ui.standby.StripControls(
                                     state.settings.strip, onStrip,
                                 )
@@ -426,7 +429,9 @@ internal fun SettingsBackButton(onBack: () -> Unit) {
 }
 
 @Composable
-internal fun SettingsCard(outlined: Boolean = false, content: @Composable () -> Unit) {
+internal fun SettingsCard(content: @Composable () -> Unit) {
+    val outlined = MaterialTheme.colorScheme.background == Color.Black &&
+        MaterialTheme.colorScheme.primary == Color.White
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = if (outlined) Color.Transparent else MaterialTheme.colorScheme.surface,
@@ -439,16 +444,33 @@ internal fun SettingsCard(outlined: Boolean = false, content: @Composable () -> 
 }
 
 @Composable
+private fun SettingLabel(title: String, value: String, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        val scale = LocalDensity.current.fontScale
+        val compact = maxWidth.value / scale < 280 || (title.length * 8 + value.length * 7 + 20) * scale > maxWidth.value
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        if (compact || value.isBlank()) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(title, fontSize = 16.sp, lineHeight = 21.sp)
+                if (value.isNotBlank()) Text(value, fontSize = 14.sp, lineHeight = 19.sp, color = muted)
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(title, Modifier.weight(1f), fontSize = 16.sp, lineHeight = 21.sp)
+                Text(value, fontSize = 14.sp, lineHeight = 19.sp, color = muted)
+            }
+        }
+    }
+}
+
+@Composable
 private fun PageLink(page: SettingsPage, value: String = "", onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 56.dp).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(page.title), Modifier.weight(1f), fontSize = 16.sp)
-        if (value.isNotEmpty()) {
-            Text(value, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        SettingLabel(stringResource(page.title), value, Modifier.weight(1f))
         Text("›", fontSize = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -486,7 +508,8 @@ private fun SettingsOutlineButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.heightIn(min = 48.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
         content = content,
@@ -497,7 +520,7 @@ private fun SettingsOutlineButton(
 private fun DisplaySettingsGroup(title: String) {
     Text(
         title,
-        modifier = Modifier.padding(start = 12.dp, top = 20.dp, bottom = 6.dp),
+        modifier = Modifier.padding(start = 0.dp, top = 14.dp, bottom = 6.dp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         fontSize = 14.sp,
         fontWeight = FontWeight.Medium,
@@ -702,10 +725,10 @@ private fun SettingsSection(title: String) {
         title,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 34.dp, bottom = 12.dp),
+            .padding(top = 8.dp, bottom = 0.dp),
         color = MaterialTheme.colorScheme.onSurface,
-        fontSize = 18.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
         letterSpacing = 0.2.sp,
     )
 }
@@ -721,8 +744,8 @@ private fun SettingSwitch(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
-            .padding(vertical = 13.dp),
+            .toggleable(checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onCheckedChange)
+            .heightIn(min = 56.dp).padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -734,7 +757,7 @@ private fun SettingSwitch(
                     fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
 }
@@ -754,13 +777,10 @@ private fun <T> ChoiceSetting(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled) { expanded = true }
-            .padding(vertical = 13.dp),
+            .heightIn(min = 56.dp).padding(vertical = 12.dp),
     ) {
         if (description == null) {
-            Text(title, fontSize = 16.sp)
-            Text(value,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = if (enabled) 1f else 0.4f),
-                fontSize = 13.sp)
+            SettingLabel(title, value)
         } else {
             ProtectionSettingLabel(title, value, description)
         }
@@ -784,9 +804,8 @@ private fun ClockAccessorySetting(
     val context = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.clock_accessory)
-    Column(Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 13.dp)) {
-        Text(title, fontSize = 16.sp)
-        Text(context.localizedLabel(selected), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 14.sp)
+    Column(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 56.dp).padding(vertical = 12.dp)) {
+        SettingLabel(title, context.localizedLabel(selected))
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
     if (open) {
@@ -831,7 +850,7 @@ private fun CityPickerSetting(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { dialogOpen = true }
-            .padding(vertical = 13.dp),
+            .heightIn(min = 56.dp).padding(vertical = 12.dp),
     ) {
         Text(title, fontSize = 16.sp)
         Text(

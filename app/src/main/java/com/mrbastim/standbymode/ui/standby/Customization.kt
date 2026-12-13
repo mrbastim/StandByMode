@@ -53,6 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mrbastim.standbymode.data.settings.BatteryDisplay
+import com.mrbastim.standbymode.data.settings.Motion
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
@@ -372,133 +374,81 @@ private fun ClockCustomizerContent(
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
             com.mrbastim.standbymode.ui.ClockPreview(preview.copy(settings = settings), studio = true)
         }
-        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides theme.primary) {
-        Column(Modifier.fillMaxWidth().background(theme.primary.copy(alpha = .055f))
-            .padding(horizontal = 16.dp)) {
-            androidx.compose.foundation.layout.BoxWithConstraints {
-                val limit = maxHeight * .42f
-                androidx.compose.runtime.key(tab) {
-                    Column(Modifier.fillMaxWidth().heightIn(max = limit).verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally) {
-                        when (tab) {
-                            0 -> {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    TextButton(onClick = { onEditingNightChanged(false) }) {
-                                        Text(stringResource(R.string.day), color = if (!editingNight) theme.accent else theme.secondary)
-                                    }
-                                    TextButton(onClick = { onEditingNightChanged(true) }) {
-                                        Text(stringResource(R.string.night), color = if (editingNight) theme.accent else theme.secondary)
-                                    }
-                                }
-                                Row(
-                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    StandByThemeId.entries
-                                        .filterNot { editingNight && it == StandByThemeId.MONO_LIGHT }
-                                        .forEach { id ->
-                                            ThemePreview(
-                                                id = id,
-                                                baseSettings = settings,
-                                                selected = id == selectedTheme,
-                                                onClick = {
-                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                    onThemeSelected(id)
-                                                },
-                                            )
-                                        }
-                                }
-
-                                if (selectedTheme == StandByThemeId.CUSTOM) {
-                                    CustomColorEditor(
-                                        settings.customBackground,
-                                        settings.customPrimary,
-                                        settings.customSecondary,
-                                        settings.customAccent,
-                                        onCustomBackground,
-                                        onCustomPrimary,
-                                        onCustomSecondary,
-                                        onCustomAccent,
-                                    )
-                                }
-
-
+        var custom by remember { mutableStateOf(false) }
+        Column(Modifier.fillMaxWidth().background(theme.primary.copy(alpha = .065f))
+            .padding(horizontal = 16.dp, vertical = 4.dp)) {
+            androidx.compose.runtime.key(tab) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    when (tab) {
+                        0 -> {
+                            StudioChoice(stringResource(if (editingNight) R.string.night else R.string.day) + " ↔") {
+                                onEditingNightChanged(!editingNight)
                             }
-                            1 -> {
-                                OptionRow(stringResource(R.string.clock_face), ClockFace.entries.map { context.localizedLabel(it) },
-                                    settings.clockFace.ordinal) { actions.onClockFaceChanged?.invoke(ClockFace.entries[it]) }
-                                Row(
-                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.Center,
-                                ) {
-                                    ClockColor.entries.forEach { color ->
-                                        val swatch = if (color == ClockColor.INHERIT) theme.clockPrimary else Color(color.argb)
-                                        Box(
-                                            Modifier
-                                                .padding(horizontal = 3.dp)
-                                                .minimumInteractiveComponentSize()
-                                                .semantics {
-                                                    contentDescription = context.localizedLabel(color)
-                                                    selected = color == settings.clockColor
-                                                }
-                                                .size(if (color == settings.clockColor) 31.dp else 25.dp)
-                                                .background(swatch, CircleShape)
-                                                .border(2.dp, if (color == settings.clockColor) theme.primary else Color.Transparent, CircleShape)
-                                                .clickable(role = Role.RadioButton) { actions.onClockColorChanged?.invoke(color) }
-                                        )
-                                    }
+                            StandByThemeId.entries.filterNot { editingNight && it == StandByThemeId.MONO_LIGHT }.forEach { id ->
+                                StudioChoice(context.localizedLabel(id), id == selectedTheme) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onThemeSelected(id)
+                                    custom = id == StandByThemeId.CUSTOM
                                 }
-
-
-                                OptionRow(stringResource(R.string.background), BackgroundStyle.entries.map { context.localizedLabel(it) },
-                                    settings.backgroundStyle.ordinal) { actions.onBackgroundStyleChanged?.invoke(BackgroundStyle.entries[it]) }
-                                OptionRow(stringResource(R.string.typography), TypographyStyle.entries.map { context.localizedLabel(it) },
-                                    settings.typographyStyle.ordinal) { actions.onTypographyStyleChanged?.invoke(TypographyStyle.entries[it]) }
                             }
-                            2 -> {
-                                Row(
-                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.SpaceEvenly,
-                                ) {
-                                    CompactToggle(stringResource(R.string.time_24_hour), settings.use24HourClock) { actions.on24HourChanged?.invoke(it) }
-                                    CompactToggle(stringResource(R.string.seconds), settings.showSeconds) { actions.onShowSecondsChanged?.invoke(it) }
-                                    CompactToggle(stringResource(R.string.date), settings.showDate) { actions.onShowDateChanged?.invoke(it) }
-                                }
-                                Text(stringResource(R.string.clock_accessory), color = theme.secondary, fontSize = 12.sp)
-                                Row(
-                                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    ClockAccessory.entries.forEach { accessory ->
-                                        val active = accessory == settings.clockAccessory
-                                        TextButton(
-                                            onClick = { actions.onClockAccessoryChanged?.invoke(accessory) },
-                                            modifier = Modifier.semantics { selected = active },
-                                            colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                                                containerColor = if (active) theme.separator else Color.Transparent,
-                                                contentColor = if (active) theme.primary else theme.secondary,
-                                            ),
-                                        ) {
-                                            Text(context.localizedLabel(accessory))
-                                        }
-                                    }
-                                }
-                                if (settings.clockAccessory != ClockAccessory.NONE) {
-                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                                        Text(stringResource(R.string.clock_accessory_position), color = theme.secondary, fontSize = 12.sp)
-                                        TextButton(onClick = {
-                                            actions.onClockAccessorySideChanged?.invoke(
-                                                if (settings.clockAccessorySide == ClockAccessorySide.LEFT) ClockAccessorySide.RIGHT else ClockAccessorySide.LEFT,
-                                            )
-                                        }) {
-                                            Text(stringResource(R.string.swap_clock_accessory) + " · " +
-                                                stringResource(if (settings.clockAccessorySide == ClockAccessorySide.LEFT) R.string.left else R.string.right), color = theme.primary)
-                                        }
-                                    }
-                                }
-
+                        }
+                        1 -> {
+                            StudioMenu(context.localizedLabel(settings.clockFace), ClockFace.entries, settings.clockFace) {
+                                actions.onClockFaceChanged?.invoke(it)
                             }
-                            else -> StripControls(settings.strip, actions.onStrip)
+                            StudioMenu(stringResource(R.string.clock_color), ClockColor.entries, settings.clockColor) {
+                                actions.onClockColorChanged?.invoke(it)
+                            }
+                            StudioMenu(stringResource(R.string.background), BackgroundStyle.entries, settings.backgroundStyle) {
+                                actions.onBackgroundStyleChanged?.invoke(it)
+                            }
+                            StudioMenu(stringResource(R.string.typography), TypographyStyle.entries, settings.typographyStyle) {
+                                actions.onTypographyStyleChanged?.invoke(it)
+                            }
+                        }
+                        2 -> {
+                            StudioChoice(stringResource(R.string.time_24_hour), settings.use24HourClock) {
+                                actions.on24HourChanged?.invoke(!settings.use24HourClock)
+                            }
+                            StudioChoice(stringResource(R.string.seconds), settings.showSeconds) {
+                                actions.onShowSecondsChanged?.invoke(!settings.showSeconds)
+                            }
+                            StudioChoice(stringResource(R.string.date), settings.showDate) {
+                                actions.onShowDateChanged?.invoke(!settings.showDate)
+                            }
+                            StudioMenu(stringResource(R.string.clock_accessory), ClockAccessory.entries, settings.clockAccessory) {
+                                actions.onClockAccessoryChanged?.invoke(it)
+                            }
+                            if (settings.clockAccessory != ClockAccessory.NONE) {
+                                val left = settings.clockAccessorySide == ClockAccessorySide.LEFT
+                                StudioChoice(stringResource(if (left) R.string.left else R.string.right) + " ↔") {
+                                    actions.onClockAccessorySideChanged?.invoke(if (left) ClockAccessorySide.RIGHT else ClockAccessorySide.LEFT)
+                                }
+                            }
+                        }
+                        else -> {
+                            val options = settings.strip
+                            val labels = listOf(R.string.studio_capsule, R.string.studio_number, R.string.studio_hide)
+                            StudioMenu(stringResource(R.string.widget_battery), BatteryDisplay.entries, options.battery,
+                                label = { context.getString(labels[it.ordinal]) }) {
+                                actions.onStrip(options.copy(battery = it))
+                            }
+                            StudioChoice(stringResource(R.string.calendar_weather), options.weather.calendar) {
+                                actions.onStrip(options.copy(weather = options.weather.withPlacement(calendar = !options.weather.calendar)))
+                            }
+                            StudioChoice(stringResource(R.string.strip_weather), options.weather.strip) {
+                                actions.onStrip(options.copy(weather = options.weather.withPlacement(strip = !options.weather.strip)))
+                            }
+                            StudioChoice(stringResource(R.string.widget_music), options.music) {
+                                actions.onStrip(options.copy(music = !options.music))
+                            }
+                            val motions = listOf(R.string.studio_off, R.string.studio_minimal, R.string.studio_smooth)
+                            StudioMenu(stringResource(R.string.studio_motion), Motion.entries, options.motion,
+                                label = { context.getString(motions[it.ordinal]) }) {
+                                actions.onStrip(options.copy(motion = it))
+                            }
                         }
                     }
                 }
@@ -507,39 +457,59 @@ private fun ClockCustomizerContent(
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
                     tabs.forEachIndexed { index, label ->
                         TextButton(onClick = { tab = index }, modifier = Modifier.semantics { selected = tab == index }) {
-                            Text(stringResource(label), color = if (index == tab) theme.accent else theme.secondary)
+                            Text(stringResource(label), fontSize = 14.sp,
+                                color = if (index == tab) theme.accent else theme.secondary)
                         }
                     }
                 }
                 TextButton(onClick = onDone) { Text(stringResource(R.string.done), color = theme.accent) }
             }
         }
+        if (custom) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { custom = false },
+                containerColor = theme.background,
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        CustomColorEditor(settings.customBackground, settings.customPrimary, settings.customSecondary,
+                            settings.customAccent, onCustomBackground, onCustomPrimary, onCustomSecondary, onCustomAccent)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { custom = false }) { Text(stringResource(R.string.done), color = theme.accent) }
+                },
+            )
         }
     }
 }
 
 @Composable
-private fun ThemePreview(
-    id: StandByThemeId,
-    baseSettings: StandBySettings,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    val preview = resolveStandByTheme(baseSettings.copy(dayTheme = id, nightMode = false))
+private fun StudioChoice(label: String, active: Boolean = false, onClick: () -> Unit) {
+    val theme = LocalStandByTheme.current
+    androidx.compose.material3.OutlinedButton(
+        onClick = onClick, modifier = Modifier.semantics { selected = active },
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) theme.accent else theme.separator),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(label, color = if (active) theme.primary else theme.secondary, fontSize = 14.sp, lineHeight = 18.sp)
+    }
+}
+
+@Composable
+private fun <T : Any> StudioMenu(title: String, items: List<T>, current: T,
+    label: ((T) -> String)? = null, select: (T) -> Unit) {
     val context = LocalContext.current
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier.size(width = 108.dp, height = 64.dp)
-                .background(preview.background, RoundedCornerShape(17.dp))
-                .border(2.dp, if (selected) preview.accent else preview.separator, RoundedCornerShape(17.dp))
-                .clickable(onClick = onClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text("12:45", color = preview.clockPrimary, fontSize = 22.sp, fontWeight = FontWeight.Light)
-            Box(Modifier.align(Alignment.BottomEnd).padding(8.dp).size(5.dp).background(preview.accent, CircleShape))
+    var open by remember { mutableStateOf(false) }
+    Box {
+        StudioChoice("$title  ▾") { open = true }
+        androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            items.forEach { item ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text((if (current == item) "✓  " else "") + (label?.invoke(item) ?: context.localizedLabel(item))) },
+                    onClick = { select(item); open = false },
+                )
+            }
         }
-        Text(context.localizedLabel(id), color = LocalStandByTheme.current.secondary, fontSize = 10.sp,
-            modifier = Modifier.padding(top = 3.dp))
     }
 }
 
@@ -587,13 +557,3 @@ private val darkSwatches = listOf(0xFF000000, 0xFF02050B, 0xFF100906, 0xFF000503
 private val lightSwatches = listOf(0xFFF1EDE3, 0xFFEAF5FF, 0xFFFFD7A3, 0xFFE8E4D8, 0xFFF7F7F4)
 private val mutedSwatches = listOf(0xFF9D9990, 0xFF7894AE, 0xFFAA7050, 0xFF819C88, 0xFF8C78AF)
 private val accentSwatches = listOf(0xFFFF9F0A, 0xFF5AC8FA, 0xFFC43C42, 0xFF3BA66B, 0xFFB06CFF)
-
-@Composable
-private fun CompactToggle(label: String, checked: Boolean, onChanged: (Boolean) -> Unit) {
-    val theme = LocalStandByTheme.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = theme.secondary, fontSize = 13.sp)
-        Spacer(Modifier.width(8.dp))
-        Switch(checked = checked, onCheckedChange = onChanged)
-    }
-}

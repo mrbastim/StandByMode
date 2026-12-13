@@ -5,6 +5,7 @@ import com.mrbastim.standbymode.data.settings.StandByWidgetType.*
 import com.mrbastim.standbymode.data.settings.decodeStack
 import org.junit.Assert.*
 import org.junit.Test
+import com.mrbastim.standbymode.data.settings.WeatherDisplay
 
 class StudioTest {
     @Test fun legacyStacksRetainOrderAndNeverBecomeEmpty() {
@@ -27,5 +28,15 @@ class StudioTest {
         val dimmed = standByPresentationSettings(settings, ambient = true, automaticNightMode = true)
         assertEquals(settings.strip, dimmed.strip)
         assertTrue(dimmed.strip.music)
+    }
+
+    @Test fun independentWeatherPlacementSuppressesOnlyCalendarDuplicate() {
+        for (calendar in listOf(false, true)) for (strip in listOf(false, true)) {
+            val value = WeatherDisplay.HIDDEN.withPlacement(calendar = calendar).withPlacement(strip = strip)
+            assertEquals(calendar, value.calendar)
+            assertEquals(strip, value.inStrip(0))
+            assertEquals(strip, value.inStrip(1))
+            assertEquals(strip && !calendar, value.inStrip(2))
+        }
     }
 }

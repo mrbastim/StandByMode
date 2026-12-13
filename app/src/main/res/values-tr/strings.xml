@@ -264,4 +264,6 @@
     <string name="studio_minimal">Minimal</string>
     <string name="studio_smooth">Akıcı</string>
     <string name="studio_off">Kapalı</string>
+    <string name="calendar_weather">Takvimde tarihin altında hava durumu</string>
+    <string name="strip_weather">Durum çubuğunda hava durumu</string>
 </resources>

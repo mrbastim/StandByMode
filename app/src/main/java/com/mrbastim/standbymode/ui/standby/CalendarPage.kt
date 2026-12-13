@@ -4,7 +4,6 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.mrbastim.standbymode.data.weather.WeatherState
-import com.mrbastim.standbymode.data.settings.WeatherDisplay
 import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -89,9 +88,9 @@ fun CalendarPage(
                     onToday = { selectedMonthText = null })
             }
             if (maxWidth > maxHeight) {
-                Row {
-                    Box(Modifier.weight(.44f)) { date() }
-                    Box(Modifier.weight(.56f)) { grid() }
+                Row(Modifier.fillMaxSize().padding(horizontal = maxWidth * .055f, vertical = maxHeight * .05f)) {
+                    Box(Modifier.weight(.48f)) { date() }
+                    Box(Modifier.weight(.52f)) { grid() }
                 }
             } else {
                 Column {
@@ -110,15 +109,15 @@ private fun EditorialDate(today: LocalDate, locale: Locale, settings: StandBySet
     val theme = LocalStandByTheme.current
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val scale = LocalDensity.current.fontScale
-        val daySize = (min(maxHeight.value * .46f, maxWidth.value * .48f) / scale).sp
-        val caption = (min(maxWidth.value / 12, maxHeight.value * .09f) / scale).sp
+        val daySize = (min(maxHeight.value * .38f, maxWidth.value * .36f) / scale).sp
+        val caption = (min(maxWidth.value / 17, maxHeight.value * .072f) / scale).sp
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(today.dayOfMonth.toString(), color = theme.primary, fontSize = daySize,
                 lineHeight = daySize, fontWeight = FontWeight.Light)
             Text(today.format(DateTimeFormatter.ofPattern("EEEE, LLLL", locale))
                 .replaceFirstChar { it.titlecase(locale) }, color = theme.secondary, fontSize = caption,
                 textAlign = TextAlign.Center, maxLines = 2)
-            if (settings.strip.weather == WeatherDisplay.CALENDAR) {
+            if (settings.strip.weather.calendar) {
                 androidx.compose.animation.Crossfade(weather, animationSpec = androidx.compose.animation.core.tween(motionMs(settings)),
                     label = "Calendar forecast") { report ->
                     val temp = report.temperatureCelsius
@@ -157,13 +156,13 @@ private fun MonthCalendar(
         grid.days.chunked(7).dropLastWhile { week -> week.all { it == null } }
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val width = minOf((maxWidth.value - 16f).coerceAtLeast(1f), maxHeight.value * 2.2f, 520f).dp
-        val cell = ((maxHeight.value - if (month == YearMonth.from(today)) 48f else 104f) / (weeks.size + 1)).coerceIn(1f, 42f).dp
+        val width = minOf((maxWidth.value - 16f).coerceAtLeast(1f), maxHeight.value * 1.36f, 440f).dp
+        val cell = ((maxHeight.value - if (month == YearMonth.from(today)) 48f else 104f) / (weeks.size + 1)).coerceIn(1f, minOf(36f, width.value * .10f).coerceAtLeast(1f)).dp
         val fontScale = LocalDensity.current.fontScale
-        val daySize = minOf(20f, cell.value * 0.58f / fontScale, width.value / 7f * 0.55f / fontScale).sp
-        val weekdaySize = minOf(12f, cell.value * 0.55f / fontScale, width.value / 7f * 0.33f / fontScale).sp
-        val ring = minOf(cell.value * 0.86f, width.value / 7f * 0.86f).dp
-        val titleSize = minOf(22f, ((width.value - 104f).coerceAtLeast(1f) / (monthTitle.length.coerceAtLeast(1) * 0.6f)) / fontScale).sp
+        val daySize = minOf(17f / fontScale, cell.value * 0.52f / fontScale, width.value / 7f * 0.55f / fontScale).sp
+        val weekdaySize = minOf(12f / fontScale, cell.value * 0.55f / fontScale, width.value / 7f * 0.33f / fontScale).sp
+        val ring = minOf(cell.value * 0.8f, width.value / 7f * 0.86f).dp
+        val titleSize = minOf(17f / fontScale, ((width.value - 104f).coerceAtLeast(1f) / (monthTitle.length.coerceAtLeast(1) * 0.6f)) / fontScale).sp
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!ambient) {

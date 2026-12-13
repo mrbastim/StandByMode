@@ -129,7 +129,7 @@ internal fun AboutScreen(onBack: () -> Unit) {
 private fun AboutHeading(title: Int) {
     Text(
         stringResource(title),
-        modifier = Modifier.padding(start = 16.dp).semantics { heading() },
+        modifier = Modifier.semantics { heading() },
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -144,7 +144,7 @@ private fun AboutAction(
     Column(
         modifier.fillMaxWidth()
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.Center,
     ) {

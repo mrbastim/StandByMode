@@ -172,7 +172,14 @@ enum class ScreenTimeout(val label: String) {
 }
 
 enum class BatteryDisplay { CAPSULE, NUMBER, HIDDEN }
-enum class WeatherDisplay { CALENDAR, STRIP, HIDDEN }
+enum class WeatherDisplay(val calendar: Boolean, val strip: Boolean) {
+    CALENDAR(true, false), STRIP(false, true), HIDDEN(false, false), BOTH(true, true);
+
+    fun inStrip(page: Int) = strip && !(calendar && page == 2)
+
+    fun withPlacement(calendar: Boolean = this.calendar, strip: Boolean = this.strip) =
+        entries.first { it.calendar == calendar && it.strip == strip }
+}
 enum class Motion { OFF, MINIMAL, SMOOTH }
 
 data class StripOptions(

@@ -203,7 +203,7 @@ class StandByDreamService : DreamService(), LifecycleOwner, ViewModelStoreOwner,
                                 if (exitButtonVisible) {
                                     StandByExitButton(
                                         onClick = ::wakeUp,
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                                        modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
                                     )
                                 }
                             }

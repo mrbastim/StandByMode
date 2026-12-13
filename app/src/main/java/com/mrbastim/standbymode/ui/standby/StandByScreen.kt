@@ -197,7 +197,7 @@ private fun StandByDisplayContent(
         exit?.let { dismiss ->
             StandByExitButton(
                 onClick = dismiss,
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
                 background = theme.background,
                 foreground = theme.primary,
                 label = stringResource(
@@ -252,8 +252,6 @@ internal fun StandByExitButton(
     TextButton(
         onClick = onClick,
         modifier = modifier
-            // Leave space for system indicators drawn over the dream window.
-            .windowInsetsPadding(WindowInsets(top = 36.dp))
             .semantics { contentDescription = label },
         colors = ButtonDefaults.textButtonColors(
             containerColor = background.copy(alpha = 0.82f),

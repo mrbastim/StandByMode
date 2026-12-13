@@ -3,6 +3,7 @@ package com.mrbastim.standbymode.ui.standby
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -48,7 +49,7 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
     val options = settings.strip
     val duration = motionMs(settings)
     Row(
-        Modifier.fillMaxWidth().padding(start = 22.dp, end = 60.dp).height(38.dp),
+        Modifier.fillMaxWidth().padding(start = 22.dp, end = 108.dp).height(36.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -63,20 +64,20 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
                     drawRect(theme.primary, size = size.copy(width = size.width * value / 100f))
                 })
                 Text((if (charging.isCharging) "ϟ " else "") + value,
-                    Modifier.padding(horizontal = if (capsule) 7.dp else 0.dp),
+                    Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
                     color = if (capsule) theme.background else theme.primary,
-                    fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
+                    fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
             }
         }
         if (page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)) {
             val pattern = if (settings.use24HourClock) "HH:mm" else "h:mm a"
             Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
-                color = theme.secondary, fontSize = 14.sp, maxLines = 1)
+                color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
         }
-        if (options.weather == WeatherDisplay.STRIP && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
+        if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
             val report = weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
             Crossfade(report, animationSpec = tween(duration), label = "Weather") {
-                Text(it.orEmpty(), color = theme.secondary, fontSize = 14.sp, maxLines = 1)
+                Text(it.orEmpty(), color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -87,7 +88,7 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
             val track = if (music.isPlaying) "♫  " + listOf(music.title, music.artist)
                 .filter { it.isNotBlank() }.joinToString(" · ") else ""
             Crossfade(track, animationSpec = tween(duration), label = "Track") {
-                Text(it, color = theme.secondary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -96,18 +97,19 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
 @Composable
 internal fun StripControls(options: StripOptions, change: (StripOptions) -> Unit) {
     val hide = stringResource(R.string.studio_hide)
-    Column(Modifier.padding(horizontal = 12.dp)) {
+    Column(Modifier.padding(vertical = 12.dp)) {
         OptionRow(stringResource(R.string.widget_battery), listOf(stringResource(R.string.studio_capsule),
             stringResource(R.string.studio_number), hide), options.battery.ordinal) {
             change(options.copy(battery = BatteryDisplay.entries[it]))
         }
-        OptionRow(stringResource(R.string.widget_weather), listOf(stringResource(R.string.studio_calendar),
-            stringResource(R.string.studio_strip), hide), options.weather.ordinal) {
-            change(options.copy(weather = WeatherDisplay.entries[it]))
+        StripSwitch(stringResource(R.string.calendar_weather), options.weather.calendar) {
+            change(options.copy(weather = options.weather.withPlacement(calendar = it)))
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.widget_music), Modifier.weight(1f))
-            Switch(options.music, { change(options.copy(music = it)) })
+        StripSwitch(stringResource(R.string.strip_weather), options.weather.strip) {
+            change(options.copy(weather = options.weather.withPlacement(strip = it)))
+        }
+        StripSwitch(stringResource(R.string.widget_music), options.music) {
+            change(options.copy(music = it))
         }
         val context = LocalContext.current
         if (options.music && !LocalInspectionMode.current &&
@@ -135,5 +137,14 @@ internal fun OptionRow(title: String, labels: List<String>, index: Int, select: 
         labels.forEachIndexed { i, label ->
             FilterChip(selected = i == index, onClick = { select(i) }, label = { Text(label) })
         }
+    }
+}
+
+@Composable
+private fun StripSwitch(title: String, checked: Boolean, change: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().toggleable(checked, role = Role.Switch, onValueChange = change)
+        .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(title, Modifier.weight(1f).padding(end = 12.dp), fontSize = 16.sp)
+        Switch(checked, onCheckedChange = null)
     }
 }

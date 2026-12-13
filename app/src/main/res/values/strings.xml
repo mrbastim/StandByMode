@@ -266,4 +266,6 @@
     <string name="studio_minimal">Minimal</string>
     <string name="studio_smooth">Smooth</string>
     <string name="studio_off">Off</string>
+    <string name="calendar_weather">Weather below the date</string>
+    <string name="strip_weather">Weather in the status bar</string>
 </resources>
