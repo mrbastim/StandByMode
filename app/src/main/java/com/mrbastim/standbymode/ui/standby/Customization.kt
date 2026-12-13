@@ -372,7 +372,7 @@ private fun ClockCustomizerContent(
     val tabs = listOf(R.string.studio_theme, R.string.clock_face, R.string.studio_format, R.string.studio_strip)
     Column(Modifier.fillMaxSize().background(theme.background)) {
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            com.mrbastim.standbymode.ui.ClockPreview(preview.copy(settings = settings), studio = true)
+            com.mrbastim.standbymode.ui.ClockPreview(preview.copy(settings = settings), studio = true, previewTrack = tab == 3)
         }
         var custom by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxWidth().background(theme.primary.copy(alpha = .065f))

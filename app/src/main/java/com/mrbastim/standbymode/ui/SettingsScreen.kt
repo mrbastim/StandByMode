@@ -476,7 +476,7 @@ private fun PageLink(page: SettingsPage, value: String = "", onClick: () -> Unit
 }
 
 @Composable
-internal fun ClockPreview(state: StandByUiState, studio: Boolean = false) {
+internal fun ClockPreview(state: StandByUiState, studio: Boolean = false, previewTrack: Boolean = false) {
     BoxWithConstraints(
         (if (studio) Modifier.fillMaxSize() else Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp)))
             .clearAndSetSemantics { },
@@ -487,7 +487,7 @@ internal fun ClockPreview(state: StandByUiState, studio: Boolean = false) {
             StandByThemeProvider(state.settings) {
                 ThemedBackground(state.settings) {
                     Column {
-                        com.mrbastim.standbymode.ui.standby.StatusStrip(state.settings, state.charging, state.weather, 1)
+                        com.mrbastim.standbymode.ui.standby.StatusStrip(state.settings, state.charging, state.weather, 1, previewTrack)
                         FullClockPage(state.settings, state.nextAlarm) {}
                     }
                 }

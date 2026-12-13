@@ -44,7 +44,7 @@ internal fun StandBySettings.showsWidget(page: Int, type: StandByWidgetType): Bo
         )
 
 @Composable
-internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, weather: WeatherState, page: Int) {
+internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, weather: WeatherState, page: Int, previewTrack: Boolean = false) {
     val theme = LocalStandByTheme.current
     val options = settings.strip
     val duration = motionMs(settings)
@@ -66,18 +66,18 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
                 Text((if (charging.isCharging) "ϟ " else "") + value,
                     Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
                     color = if (capsule) theme.background else theme.primary,
-                    fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1)
+                    fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1)
             }
         }
         if (page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)) {
             val pattern = if (settings.use24HourClock) "HH:mm" else "h:mm a"
             Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
-                color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1)
+                color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
         }
         if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
             val report = weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
             Crossfade(report, animationSpec = tween(duration), label = "Weather") {
-                Text(it.orEmpty(), color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1)
+                Text(it.orEmpty(), color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -85,13 +85,17 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
             val context = LocalContext.current
             val repository = remember(context) { MusicRepository(context) }
             val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
-            val track = if (music.isPlaying) "♫  " + listOf(music.title, music.artist)
-                .filter { it.isNotBlank() }.joinToString(" · ") else ""
+            val track = music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
             Crossfade(track, animationSpec = tween(duration), label = "Track") {
-                Text(it, color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
+}
+
+internal fun MusicState.stripTrack(sample: String = ""): String {
+    val name = if (isPlaying) listOf(title, artist).filter { it.isNotBlank() }.joinToString(" · ") else ""
+    return (name.ifBlank { sample }).let { if (it.isBlank()) "" else "♫  $it" }
 }
 
 @Composable

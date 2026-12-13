@@ -270,4 +270,5 @@
     <string name="strip_weather">Weather in the status bar</string>
     <string name="strip_access_hint">Notification access lets StandBy show the playing track and artist.</string>
     <string name="studio_forecast">Calendar weather</string>
+    <string name="strip_sample">Sample · Clouds — Quiet Shore</string>
 </resources>

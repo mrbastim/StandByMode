@@ -270,4 +270,5 @@
     <string name="strip_weather">Погода в строке</string>
     <string name="strip_access_hint">Доступ к уведомлениям нужен, чтобы показывать название трека и исполнителя.</string>
     <string name="studio_forecast">Погода в календаре</string>
+    <string name="strip_sample">Пример · Облака — Тихий берег</string>
 </resources>

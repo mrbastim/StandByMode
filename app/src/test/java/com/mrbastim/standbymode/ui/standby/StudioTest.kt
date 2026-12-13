@@ -5,6 +5,7 @@ import com.mrbastim.standbymode.data.settings.StandByWidgetType.*
 import com.mrbastim.standbymode.data.settings.decodeStack
 import org.junit.Assert.*
 import org.junit.Test
+import com.mrbastim.standbymode.system.MusicState
 import com.mrbastim.standbymode.data.settings.WeatherDisplay
 
 class StudioTest {
@@ -38,5 +39,14 @@ class StudioTest {
             assertEquals(strip, value.inStrip(1))
             assertEquals(strip && !calendar, value.inStrip(2))
         }
+    }
+
+    @Test fun liveTrackOverridesEditorSampleAndPausedTrackStaysHiddenInStandBy() {
+        val track = MusicState(title = "Clouds", artist = "Shore", isPlaying = true)
+        assertEquals("♫  Clouds · Shore", track.stripTrack("Sample"))
+        assertEquals("♫  Clouds", track.copy(artist = "").stripTrack())
+        assertEquals("", track.copy(isPlaying = false).stripTrack())
+        assertEquals("♫  Sample", MusicState().stripTrack("Sample"))
+        assertEquals("", MusicState().stripTrack())
     }
 }
