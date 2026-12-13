@@ -70,6 +70,18 @@ class DisplayProtectionPolicyTest {
         assertFalse(policy.evaluate(132_000, automatic).automaticNightMode)
     }
 
+    @Test fun lowNonzeroReadingsEnableNightAfterSustainedDarkness() {
+        val policy = DisplayProtectionPolicy(0)
+        val automatic = settings.copy(displayProtection = settings.displayProtection.copy(ambientLight = true))
+        policy.light.observe(0, 5f)
+        assertFalse(policy.evaluate(9_000, automatic).automaticNightMode)
+        for (second in 10..15) {
+            policy.light.observe(second * 1000L, if (second % 2 == 0) 3f else 5f)
+            policy.evaluate(second * 1000L, automatic)
+        }
+        assertTrue(policy.evaluate(16_000, automatic).automaticNightMode)
+    }
+
     @Test fun disablingAdaptationOrMissingSensorNeverSelectsNightMode() {
         val policy = DisplayProtectionPolicy(0)
         policy.light.observe(0, 0f)
