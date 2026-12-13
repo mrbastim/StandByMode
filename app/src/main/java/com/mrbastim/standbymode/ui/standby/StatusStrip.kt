@@ -112,17 +112,29 @@ internal fun StripControls(options: StripOptions, change: (StripOptions) -> Unit
             change(options.copy(music = it))
         }
         val context = LocalContext.current
-        if (options.music && !LocalInspectionMode.current &&
-            !androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
-            TextButton(onClick = {
-                try {
-                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    android.widget.Toast.makeText(context, R.string.music_settings_unavailable, android.widget.Toast.LENGTH_SHORT).show()
-                }
-            }) { Text(stringResource(R.string.music_grant_access)) }
+        if (options.music && !LocalInspectionMode.current) {
+            var access by remember(context) {
+                mutableStateOf(androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+                    .contains(context.packageName))
+            }
+            androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                access = androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(context)
+                    .contains(context.packageName)
+            }
+            if (!access) {
+                Text(stringResource(R.string.strip_access_hint), Modifier.padding(bottom = 10.dp),
+                    fontSize = 13.sp, lineHeight = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                com.mrbastim.standbymode.ui.SettingsOutlineButton(onClick = {
+                    try {
+                        context.startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (_: android.content.ActivityNotFoundException) {
+                        android.widget.Toast.makeText(context, R.string.music_settings_unavailable, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }) { Text(stringResource(R.string.music_grant_access)) }
+            }
         }
+        Spacer(Modifier.height(16.dp))
         OptionRow(stringResource(R.string.studio_motion), listOf(stringResource(R.string.studio_off),
             stringResource(R.string.studio_minimal), stringResource(R.string.studio_smooth)), options.motion.ordinal) {
             change(options.copy(motion = Motion.entries[it]))
@@ -132,10 +144,10 @@ internal fun StripControls(options: StripOptions, change: (StripOptions) -> Unit
 
 @Composable
 internal fun OptionRow(title: String, labels: List<String>, index: Int, select: (Int) -> Unit) {
-    Text(title, fontSize = 13.sp)
+    Text(title, fontSize = 16.sp, lineHeight = 21.sp)
     Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp)) {
         labels.forEachIndexed { i, label ->
-            FilterChip(selected = i == index, onClick = { select(i) }, label = { Text(label) })
+            FilterChip(selected = i == index, onClick = { select(i) }, label = { Text(label, fontSize = 13.sp, lineHeight = 18.sp) })
         }
     }
 }

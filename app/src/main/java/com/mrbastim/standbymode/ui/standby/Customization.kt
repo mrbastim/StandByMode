@@ -435,7 +435,7 @@ private fun ClockCustomizerContent(
                                 label = { context.getString(labels[it.ordinal]) }) {
                                 actions.onStrip(options.copy(battery = it))
                             }
-                            StudioChoice(stringResource(R.string.calendar_weather), options.weather.calendar) {
+                            StudioChoice(stringResource(R.string.studio_forecast), options.weather.calendar) {
                                 actions.onStrip(options.copy(weather = options.weather.withPlacement(calendar = !options.weather.calendar)))
                             }
                             StudioChoice(stringResource(R.string.strip_weather), options.weather.strip) {
@@ -488,10 +488,10 @@ private fun StudioChoice(label: String, active: Boolean = false, onClick: () -> 
     val theme = LocalStandByTheme.current
     androidx.compose.material3.OutlinedButton(
         onClick = onClick, modifier = Modifier.semantics { selected = active },
-        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) theme.accent else theme.separator),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (active) theme.accent else theme.primary.copy(alpha = .27f)),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 6.dp),
     ) {
-        Text(label, color = if (active) theme.primary else theme.secondary, fontSize = 14.sp, lineHeight = 18.sp)
+        Text(label, color = if (active) theme.primary else theme.secondary, fontSize = 13.sp, lineHeight = 18.sp)
     }
 }
 

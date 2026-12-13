@@ -8,6 +8,8 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.ui.graphics.luminance
+import com.mrbastim.standbymode.ui.homeColorScheme
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,6 +60,7 @@ class MainActivity : ComponentActivity() {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             StandByTheme {
                 StandByWindowBehavior(
+                    lightBackground = homeColorScheme(state.settings.homePalette).background.luminance() > .5f,
                     active = state.isStandByActive,
                 )
                 DisplayProtectionHost(window, state.isStandByActive, state.settings) { phase, automaticNightMode ->
@@ -138,11 +141,14 @@ class MainActivity : ComponentActivity() {
 
     @androidx.compose.runtime.Composable
     private fun StandByWindowBehavior(
+        lightBackground: Boolean,
         active: Boolean,
     ) {
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
-        LaunchedEffect(active) {
+        LaunchedEffect(active, lightBackground) {
+            insetsController.isAppearanceLightStatusBars = !active && lightBackground
+            insetsController.isAppearanceLightNavigationBars = !active && lightBackground
             setShowWhenLocked(active)
             setTurnScreenOn(active)
             WindowCompat.setDecorFitsSystemWindows(window, !active)

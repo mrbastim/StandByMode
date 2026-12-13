@@ -266,4 +266,6 @@
     <string name="studio_off">Kapalı</string>
     <string name="calendar_weather">Takvimde tarihin altında hava durumu</string>
     <string name="strip_weather">Durum çubuğunda hava durumu</string>
+    <string name="strip_access_hint">Şarkı adını ve sanatçıyı göstermek için bildirim erişimi gerekir.</string>
+    <string name="studio_forecast">Takvimde hava durumu</string>
 </resources>

@@ -502,7 +502,7 @@ internal fun ClockPreview(state: StandByUiState, studio: Boolean = false) {
 }
 
 @Composable
-private fun SettingsOutlineButton(
+internal fun SettingsOutlineButton(
     onClick: () -> Unit,
     content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
 ) {

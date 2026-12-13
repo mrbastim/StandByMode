@@ -268,4 +268,6 @@
     <string name="studio_off">Выкл.</string>
     <string name="calendar_weather">Погода под датой в календаре</string>
     <string name="strip_weather">Погода в строке</string>
+    <string name="strip_access_hint">Доступ к уведомлениям нужен, чтобы показывать название трека и исполнителя.</string>
+    <string name="studio_forecast">Погода в календаре</string>
 </resources>
