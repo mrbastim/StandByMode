@@ -1,6 +1,9 @@
 package com.mrbastim.standbymode.ui.standby
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -86,7 +89,23 @@ internal fun StatusStrip(
         val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
             weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
         } else null
-        TimeAndWeather(showTime, report, settings.use24HourClock, duration)
+        if (options.weather == WeatherDisplay.STRIP) {
+            // The forecast stays visible across pages. Grow only the clock slot.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                AnimatedVisibility(
+                    visible = showTime,
+                    enter = expandHorizontally(tween(duration), expandFrom = Alignment.Start) + fadeIn(tween(duration)),
+                    exit = shrinkHorizontally(tween(duration), shrinkTowards = Alignment.Start) + fadeOut(tween(duration)),
+                ) {
+                    Box(Modifier.padding(end = if (report != null) 12.dp else 0.dp)) {
+                        StripClock(settings.use24HourClock)
+                    }
+                }
+                StripText(report.orEmpty(), duration, Alignment.CenterStart, "Weather")
+            }
+        } else {
+            TimeAndWeather(showTime, report, settings.use24HourClock, duration)
+        }
         Spacer(Modifier.weight(1f))
         val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
             val context = LocalContext.current
@@ -96,6 +115,13 @@ internal fun StatusStrip(
         } else ""
         StripText(track, duration, Alignment.CenterEnd, "Track")
     }
+}
+
+@Composable
+private fun StripClock(use24Hour: Boolean) {
+    val pattern = if (use24Hour) "HH:mm" else "h:mm a"
+    Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
+        color = LocalStandByTheme.current.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
 }
 
 // Animate the entire group. The outgoing forecast keeps its original position
@@ -119,11 +145,7 @@ private fun TimeAndWeather(showTime: Boolean, report: String?, use24Hour: Boolea
         label = "Time and weather",
     ) { (clock, forecast) ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (clock) {
-                val pattern = if (use24Hour) "HH:mm" else "h:mm a"
-                Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
-                    color = color, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
-            }
+            if (clock) StripClock(use24Hour)
             if (forecast != null) {
                 Text(forecast, color = color, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
             }
