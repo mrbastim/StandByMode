@@ -46,7 +46,7 @@ internal fun homeColorScheme(palette: HomePalette): ColorScheme {
         customAccent = palette.accent,
     ))
     val mono = palette.theme == StandByThemeId.CLASSIC
-    val background = tokens.background
+    val background = if (mono) Color.Black else tokens.background
     val crimson = palette.theme == StandByThemeId.CRIMSON_NIGHT
     val foreground = when {
         mono -> Color.White
@@ -58,7 +58,7 @@ internal fun homeColorScheme(palette: HomePalette): ColorScheme {
         crimson -> Color(0xFFFF747C)
         else -> tokens.accent
     }
-    val surface = lerp(background, foreground, 0.1f)
+    val surface = if (mono) Color.Black else lerp(background, foreground, 0.09f)
     val scheme = if (tokens.isLight) lightColorScheme() else darkColorScheme()
     return scheme.copy(
         primary = accent,
@@ -92,7 +92,7 @@ internal fun HomeColorPicker(palette: HomePalette, change: (HomePalette) -> Unit
             Row(
                 Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton) {
                     change(palette.copy(theme = theme))
-                }.heightIn(min = 52.dp),
+                }.heightIn(min = 56.dp).padding(vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {

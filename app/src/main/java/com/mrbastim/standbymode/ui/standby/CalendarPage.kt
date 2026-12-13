@@ -3,8 +3,17 @@ package com.mrbastim.standbymode.ui.standby
 import android.text.format.DateFormat
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import com.mrbastim.standbymode.data.weather.WeatherState
+import kotlin.math.roundToInt
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -15,8 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.pager.VerticalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -24,10 +31,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -37,7 +44,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -61,6 +67,7 @@ import kotlin.math.min
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CalendarPage(
+    weather: WeatherState = WeatherState(),
     settings: StandBySettings,
     nextAlarm: NextAlarmState = NextAlarmState(),
 ) {
@@ -69,7 +76,6 @@ fun CalendarPage(
     val locale = LocalConfiguration.current.locales[0] ?: Locale.getDefault()
     val theme = LocalStandByTheme.current
     val ambient = LocalAmbientMode.current
-    val pager = rememberPagerState(initialPage = 1, pageCount = { 2 })
     var selectedMonthText by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedMonth = selectedMonthText?.let(YearMonth::parse)
     val month = selectedMonth ?: YearMonth.from(today)
@@ -80,64 +86,66 @@ fun CalendarPage(
             Instant.ofEpochMilli(it).atZone(nextAlarm.zoneId).format(DateTimeFormatter.ofPattern(pattern, locale))
     }
 
-    Box(Modifier.fillMaxSize()) {
-        VerticalPager(
-            state = pager,
-            modifier = Modifier.fillMaxSize(),
-        ) { page ->
-            if (page == 1) {
-                EditorialDate(today, locale)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val date: @Composable () -> Unit = { EditorialDate(today, locale, settings, weather) }
+            val grid: @Composable () -> Unit = {
+                MonthCalendar(month, today, locale, ambient,
+                    onBrowse = { selectedMonthText = browseCalendarMonth(selectedMonth, today, it)?.toString() },
+                    onToday = { selectedMonthText = null })
+            }
+            if (maxWidth > maxHeight) {
+                Row(Modifier.fillMaxSize().padding(horizontal = maxWidth * .055f, vertical = maxHeight * .05f)) {
+                    Box(Modifier.weight(.48f)) { date() }
+                    Box(Modifier.weight(.52f)) { grid() }
+                }
             } else {
-                Box(Modifier.fillMaxSize().padding(vertical = if (alarmText != null) 48.dp else 16.dp)) {
-                    MonthCalendar(
-                        month = month,
-                        today = today,
-                        locale = locale,
-                        ambient = ambient,
-                        onBrowse = { delta ->
-                            selectedMonthText = browseCalendarMonth(selectedMonth, today, delta)?.toString()
-                        },
-                        onToday = { selectedMonthText = null },
-                    )
+                Column {
+                    Box(Modifier.weight(.38f)) { date() }
+                    Box(Modifier.weight(.62f)) { grid() }
                 }
             }
         }
-
-        if (alarmText != null) {
-            Text(
-                text = alarmText,
-                modifier = Modifier.align(Alignment.BottomCenter)
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                textAlign = TextAlign.Center,
-                color = theme.secondary,
-                fontSize = 12.sp,
-                maxLines = 2,
-            )
-        }
+        if (alarmText != null) Text(alarmText, Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            color = theme.secondary, fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 1)
     }
 }
 
 @Composable
-private fun EditorialDate(today: LocalDate, locale: Locale) {
+private fun EditorialDate(today: LocalDate, locale: Locale, settings: StandBySettings, weather: WeatherState) {
     val theme = LocalStandByTheme.current
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val fontScale = LocalDensity.current.fontScale
-        val daySize = (min(maxHeight.value * 0.52f, maxWidth.value * 0.24f) / fontScale).sp
-        val monthSize = (daySize.value * 0.30f).coerceIn(18f, 48f).sp
-        Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-        ) {
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val scale = LocalDensity.current.fontScale
+        val daySize = (min(maxHeight.value * .38f, maxWidth.value * .36f) / scale).sp
+        val caption = (min(maxWidth.value / 17, maxHeight.value * .072f) / scale).sp
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(today.dayOfMonth.toString(), color = theme.primary, fontSize = daySize,
-                lineHeight = daySize, fontWeight = FontWeight.Thin, fontFamily = FontFamily.Serif)
-            Column(Modifier.padding(start = 16.dp)) {
-                Text(today.format(DateTimeFormatter.ofPattern("EEEE", locale)).uppercase(locale),
-                    color = theme.secondary, fontSize = 14.sp, letterSpacing = 1.6.sp)
-                Text(today.format(DateTimeFormatter.ofPattern("MMMM", locale)),
-                    color = theme.primary, fontSize = monthSize,
-                    fontWeight = FontWeight.Light, fontFamily = FontFamily.Serif)
-                Text(today.year.toString(), color = theme.secondary, fontSize = 16.sp, letterSpacing = 1.5.sp)
+                lineHeight = daySize, fontWeight = FontWeight.Light)
+            Text(today.format(DateTimeFormatter.ofPattern("EEEE, LLLL", locale))
+                .replaceFirstChar { it.titlecase(locale) }, color = theme.secondary, fontSize = caption,
+                textAlign = TextAlign.Center, maxLines = 2)
+            val duration = motionMs(settings)
+            AnimatedVisibility(
+                visible = settings.strip.weather.calendar,
+                enter = fadeIn(tween(duration)) +
+                    expandVertically(tween(duration)),
+                exit = fadeOut(tween(duration)) +
+                    shrinkVertically(tween(duration)),
+            ) {
+                Crossfade(weather, animationSpec = tween(duration),
+                    label = "Calendar forecast") { report ->
+                    val temp = report.temperatureCelsius
+                    if (temp != null) {
+                        Column(Modifier.padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(weatherGlyph(report.kind, report.isDay) + " " + temp.roundToInt() + "°",
+                                color = theme.accent, fontSize = caption)
+                            Text(listOfNotNull(report.kind?.let { stringResource(weatherKindLabelRes(it)) },
+                                report.apparentTemperatureCelsius?.let { stringResource(R.string.weather_feels_like, it.roundToInt()) }
+                            ).joinToString(" · "), fontSize = 12.sp, color = theme.secondary, maxLines = 1)
+                        }
+                    } else Text(stringResource(if (report.isLoading) R.string.weather_loading else R.string.weather_unavailable),
+                        color = theme.secondary, fontSize = 12.sp)
+                }
             }
         }
     }
@@ -162,13 +170,13 @@ private fun MonthCalendar(
         grid.days.chunked(7).dropLastWhile { week -> week.all { it == null } }
     }
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val width = minOf((maxWidth.value - 16f).coerceAtLeast(1f), maxHeight.value * 2.2f, 520f).dp
-        val cell = ((maxHeight.value - 104f) / (weeks.size + 1)).coerceIn(1f, 42f).dp
+        val width = minOf((maxWidth.value - 16f).coerceAtLeast(1f), maxHeight.value * 1.36f, 440f).dp
+        val cell = ((maxHeight.value - if (month == YearMonth.from(today)) 48f else 104f) / (weeks.size + 1)).coerceIn(1f, minOf(36f, width.value * .10f).coerceAtLeast(1f)).dp
         val fontScale = LocalDensity.current.fontScale
-        val daySize = minOf(20f, cell.value * 0.58f / fontScale, width.value / 7f * 0.55f / fontScale).sp
-        val weekdaySize = minOf(12f, cell.value * 0.55f / fontScale, width.value / 7f * 0.33f / fontScale).sp
-        val ring = minOf(cell.value * 0.86f, width.value / 7f * 0.86f).dp
-        val titleSize = minOf(22f, ((width.value - 104f).coerceAtLeast(1f) / (monthTitle.length.coerceAtLeast(1) * 0.6f)) / fontScale).sp
+        val daySize = minOf(17f / fontScale, cell.value * 0.52f / fontScale, width.value / 7f * 0.55f / fontScale).sp
+        val weekdaySize = minOf(12f / fontScale, cell.value * 0.55f / fontScale, width.value / 7f * 0.33f / fontScale).sp
+        val ring = minOf(cell.value * 0.8f, width.value / 7f * 0.86f).dp
+        val titleSize = minOf(17f / fontScale, ((width.value - 104f).coerceAtLeast(1f) / (monthTitle.length.coerceAtLeast(1) * 0.6f)) / fontScale).sp
         Column(Modifier.width(width), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (!ambient) {
@@ -204,11 +212,11 @@ private fun MonthCalendar(
                                 val description = date.format(fullDate) + if (isToday) ", " + todayLabel else ""
                                 Box(
                                     modifier = Modifier.size(ring)
-                                        .then(if (isToday) Modifier.border(1.dp, theme.accent, CircleShape) else Modifier)
+                                        .then(if (isToday) Modifier.background(theme.accent, CircleShape) else Modifier)
                                         .clearAndSetSemantics { contentDescription = description },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Text(date.dayOfMonth.toString(), color = if (isToday) theme.accent else theme.primary,
+                                    Text(date.dayOfMonth.toString(), color = if (isToday) theme.background else if (date.dayOfWeek.value >= 6) theme.secondary else theme.primary,
                                         fontSize = daySize, maxLines = 1)
                                 }
                             }
@@ -216,7 +224,7 @@ private fun MonthCalendar(
                     }
                 }
             }
-            Box(
+            if (month != YearMonth.from(today)) Box(
                 modifier = Modifier.fillMaxWidth().height(56.dp).padding(top = 8.dp),
                 contentAlignment = Alignment.Center,
             ) {

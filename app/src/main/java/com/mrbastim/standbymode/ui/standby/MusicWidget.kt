@@ -132,7 +132,10 @@ private fun MusicWidgetContent(
                 textAlign = TextAlign.Center,
             )
             if (!state.accessGranted) {
-                TextButton(onClick = onGrantAccess) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onGrantAccess,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, theme.accent),
+                ) {
                     Text(stringResource(R.string.music_grant_access), color = theme.accent)
                 }
             } else if (state.hasSession) {

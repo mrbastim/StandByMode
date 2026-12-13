@@ -255,4 +255,20 @@
     <string name="home_colors">Главный экран</string>
     <string name="standby_colors">Режим StandBy</string>
     <string name="home_monochrome">Чёрно-белая</string>
+    <string name="studio_theme">Тема</string>
+    <string name="studio_format">Формат</string>
+    <string name="studio_strip">Строка</string>
+    <string name="studio_capsule">Капсула</string>
+    <string name="studio_number">Число</string>
+    <string name="studio_hide">Скрыть</string>
+    <string name="studio_calendar">Календарь</string>
+    <string name="studio_motion">Анимации</string>
+    <string name="studio_minimal">Минимум</string>
+    <string name="studio_smooth">Плавные</string>
+    <string name="studio_off">Выкл.</string>
+    <string name="calendar_weather">Погода под датой в календаре</string>
+    <string name="strip_weather">Погода в строке</string>
+    <string name="strip_access_hint">Доступ к уведомлениям нужен, чтобы показывать название трека и исполнителя.</string>
+    <string name="studio_forecast">Погода в календаре</string>
+    <string name="strip_sample">Пример · Облака — Тихий берег</string>
 </resources>

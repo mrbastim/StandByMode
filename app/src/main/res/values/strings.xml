@@ -255,4 +255,20 @@
     <string name="home_colors">Home screen</string>
     <string name="standby_colors">StandBy mode</string>
     <string name="home_monochrome">Black and white</string>
+    <string name="studio_theme">Theme</string>
+    <string name="studio_format">Format</string>
+    <string name="studio_strip">Status bar</string>
+    <string name="studio_capsule">Capsule</string>
+    <string name="studio_number">Number</string>
+    <string name="studio_hide">Hide</string>
+    <string name="studio_calendar">Calendar</string>
+    <string name="studio_motion">Motion</string>
+    <string name="studio_minimal">Minimal</string>
+    <string name="studio_smooth">Smooth</string>
+    <string name="studio_off">Off</string>
+    <string name="calendar_weather">Weather below the date</string>
+    <string name="strip_weather">Weather in the status bar</string>
+    <string name="strip_access_hint">Notification access lets StandBy show the playing track and artist.</string>
+    <string name="studio_forecast">Calendar weather</string>
+    <string name="strip_sample">Sample · Clouds — Quiet Shore</string>
 </resources>

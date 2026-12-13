@@ -183,8 +183,8 @@ class StandByDreamService : DreamService(), LifecycleOwner, ViewModelStoreOwner,
                                     onDateWidgetStyleChanged = { value ->
                                         serviceScope.launch { settingsRepository.setDateWidgetStyle(value) }
                                     },
-                                    onBatteryWidgetStyleChanged = { value ->
-                                        serviceScope.launch { settingsRepository.setBatteryWidgetStyle(value) }
+                                    onStrip = { value ->
+                                        serviceScope.launch { settingsRepository.setStrip(value) }
                                     },
                                 ),
                             )
@@ -203,7 +203,7 @@ class StandByDreamService : DreamService(), LifecycleOwner, ViewModelStoreOwner,
                                 if (exitButtonVisible) {
                                     StandByExitButton(
                                         onClick = ::wakeUp,
-                                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+                                        modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
                                     )
                                 }
                             }

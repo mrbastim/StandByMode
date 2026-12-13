@@ -19,7 +19,6 @@ import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
@@ -34,6 +33,7 @@ import kotlinx.coroutines.delay
 val LocalAmbientMode = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 data class StandByActions(
+    val onStrip: (com.mrbastim.standbymode.data.settings.StripOptions) -> Unit = {},
     val onExitPreview: (() -> Unit)? = null,
     val onToggleWidget: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onMoveWidget: ((WidgetColumn, Int, Int) -> Unit)? = null,
@@ -52,7 +52,6 @@ data class StandByActions(
     val onCustomColorsChanged: ((Long, Long, Long, Long) -> Unit)? = null,
     val onClockWidgetStyleChanged: ((ClockWidgetStyle) -> Unit)? = null,
     val onDateWidgetStyleChanged: ((DateWidgetStyle) -> Unit)? = null,
-    val onBatteryWidgetStyleChanged: ((BatteryWidgetStyle) -> Unit)? = null,
     val onDismissDream: (() -> Unit)? = null,
     val onExitStandBy: (() -> Unit)? = null,
 )
@@ -95,11 +94,16 @@ fun BurnInContainer(enabled: Boolean, content: @Composable () -> Unit) {
             position = (position + 1) % offsets.size
         }
     }
+    val shift = androidx.compose.animation.core.animateIntOffsetAsState(
+        targetValue = if (enabled) offsets[position] else IntOffset.Zero,
+        animationSpec = androidx.compose.animation.core.tween(4_000),
+        label = "OLED shift",
+    )
     Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(if (enabled) 3.dp else 0.dp)
-            .offset { if (enabled) offsets[position] else IntOffset.Zero },
+            .offset { shift.value },
     ) {
         content()
     }

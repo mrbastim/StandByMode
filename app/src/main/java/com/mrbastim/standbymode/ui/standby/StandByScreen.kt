@@ -3,6 +3,8 @@ package com.mrbastim.standbymode.ui.standby
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -11,6 +13,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
@@ -114,7 +119,7 @@ private fun StandByDisplayContent(
 ) {
     val pagerState = rememberPagerState(
         initialPage = if (actions.onExitPreview != null) 1 else 0,
-        pageCount = { 4 },
+        pageCount = { 3 },
     )
     var editingStack by remember { mutableStateOf<WidgetColumn?>(null) }
     var editingClock by remember { mutableStateOf(false) }
@@ -124,6 +129,9 @@ private fun StandByDisplayContent(
     var activityExitVisible by remember { mutableStateOf(false) }
     val activityExit = actions.onExitPreview ?: actions.onExitStandBy
     val canExitStandBy = activityExit != null
+    val exit = actions.onDismissDream ?: activityExit?.takeIf { activityExitVisible }
+    val duration = motionMs(settings)
+    var exitWidth by remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
     LaunchedEffect(lastInteraction, canExitStandBy) {
         if (canExitStandBy && lastInteraction != 0L) {
@@ -153,33 +161,38 @@ private fun StandByDisplayContent(
             }
         },
     ) {
-        BurnInContainer(settings.burnInProtection && editingStack == null && !editingClock) {
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.fillMaxSize(),
-                userScrollEnabled = editingStack == null && !editingClock,
-            ) { page ->
-                when (page) {
-                    0 -> DualWidgetPage(settings, charging, nextAlarm, weather, actions.onActiveWidgetChanged) {
-                        editingStack = it
+        BurnInContainer((settings.displayProtection.enabled || settings.burnInProtection) && editingStack == null && !editingClock) {
+            Column {
+                StatusStrip(
+                    settings, charging, weather, pagerState.currentPage,
+                    exitWidth = with(LocalDensity.current) { exitWidth.toDp() },
+                )
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                    userScrollEnabled = editingStack == null && !editingClock,
+                ) { page ->
+                    when (page) {
+                        0 -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                            editingStack = it
+                        }
+                        1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
+                        2 -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
                     }
-                    1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
-                    2 -> CalendarPage(settings = settings, nextAlarm = nextAlarm)
-                    else -> BatteryPage(settings, charging)
                 }
             }
         }
 
         AnimatedVisibility(
             visible = indicatorVisible && editingStack == null && !editingClock,
-            enter = fadeIn(tween(180)),
-            exit = fadeOut(tween(380)),
+            enter = fadeIn(tween(motionMs(settings))),
+            exit = fadeOut(tween(motionMs(settings))),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 10.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                repeat(4) { index ->
+                repeat(pagerState.pageCount) { index ->
                     Box(
                         Modifier
                             .size(if (index == pagerState.currentPage) 6.dp else 4.dp)
@@ -190,24 +203,31 @@ private fun StandByDisplayContent(
             }
         }
 
-        val exit = actions.onDismissDream ?: activityExit?.takeIf { activityExitVisible }
-        exit?.let { dismiss ->
-            StandByExitButton(
-                onClick = dismiss,
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                background = theme.background,
-                foreground = theme.primary,
-                label = stringResource(
-                    if (actions.onDismissDream != null) R.string.exit_dream_label
-                    else R.string.exit_standby_label,
-                ),
-            )
+        // Measure the animated bounds, including the end inset, so the track follows the
+        // button even when the label, font scale or direction changes mid-transition.
+        Box(Modifier.align(Alignment.TopEnd).onSizeChanged { exitWidth = it.width }) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = exit != null,
+                enter = expandHorizontally(tween(duration), expandFrom = Alignment.Start) + fadeIn(tween(duration)),
+                exit = shrinkHorizontally(tween(duration), shrinkTowards = Alignment.Start) + fadeOut(tween(duration)),
+            ) {
+                StandByExitButton(
+                    onClick = { exit?.invoke() },
+                    modifier = Modifier.padding(end = 8.dp),
+                    background = theme.background,
+                    foreground = theme.primary,
+                    label = stringResource(
+                        if (actions.onDismissDream != null) R.string.exit_dream_label
+                        else R.string.exit_standby_label,
+                    ),
+                )
+            }
         }
 
         AnimatedVisibility(
             visible = editingStack != null,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(180)),
+            enter = fadeIn(tween(motionMs(settings))) + androidx.compose.animation.slideInVertically(tween(motionMs(settings))) { it / 6 },
+            exit = fadeOut(tween(motionMs(settings))),
         ) {
             editingStack?.let { column ->
                 StackEditor(
@@ -217,7 +237,6 @@ private fun StandByDisplayContent(
                     onMoveWidget = actions.onMoveWidget ?: { _, _, _ -> },
                     onClockStyleChanged = actions.onClockWidgetStyleChanged ?: {},
                     onDateStyleChanged = actions.onDateWidgetStyleChanged ?: {},
-                    onBatteryStyleChanged = actions.onBatteryWidgetStyleChanged ?: {},
                     onSelectColumn = { editingStack = it },
                     onDone = { editingStack = null },
                 )
@@ -226,10 +245,11 @@ private fun StandByDisplayContent(
 
         AnimatedVisibility(
             visible = editingClock,
-            enter = fadeIn(tween(220)),
-            exit = fadeOut(tween(180)),
+            enter = fadeIn(tween(motionMs(settings))) + androidx.compose.animation.slideInVertically(tween(motionMs(settings))) { it / 6 },
+            exit = fadeOut(tween(motionMs(settings))),
         ) {
             ClockCustomizer(
+                preview = com.mrbastim.standbymode.ui.StandByUiState(settings, charging, true, nextAlarm, weather),
                 settings = settings,
                 actions = actions,
                 onDone = { editingClock = false },
@@ -249,8 +269,6 @@ internal fun StandByExitButton(
     TextButton(
         onClick = onClick,
         modifier = modifier
-            // Leave space for system indicators drawn over the dream window.
-            .windowInsetsPadding(WindowInsets(top = 36.dp))
             .semantics { contentDescription = label },
         colors = ButtonDefaults.textButtonColors(
             containerColor = background.copy(alpha = 0.82f),
