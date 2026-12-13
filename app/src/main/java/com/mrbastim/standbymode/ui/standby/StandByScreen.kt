@@ -3,6 +3,8 @@ package com.mrbastim.standbymode.ui.standby
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -36,6 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.geometry.Offset
@@ -125,6 +129,9 @@ private fun StandByDisplayContent(
     var activityExitVisible by remember { mutableStateOf(false) }
     val activityExit = actions.onExitPreview ?: actions.onExitStandBy
     val canExitStandBy = activityExit != null
+    val exit = actions.onDismissDream ?: activityExit?.takeIf { activityExitVisible }
+    val duration = motionMs(settings)
+    var exitWidth by remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
     LaunchedEffect(lastInteraction, canExitStandBy) {
         if (canExitStandBy && lastInteraction != 0L) {
@@ -156,7 +163,10 @@ private fun StandByDisplayContent(
     ) {
         BurnInContainer((settings.displayProtection.enabled || settings.burnInProtection) && editingStack == null && !editingClock) {
             Column {
-                StatusStrip(settings, charging, weather, pagerState.currentPage)
+                StatusStrip(
+                    settings, charging, weather, pagerState.currentPage,
+                    exitWidth = with(LocalDensity.current) { exitWidth.toDp() },
+                )
                 HorizontalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -193,18 +203,25 @@ private fun StandByDisplayContent(
             }
         }
 
-        val exit = actions.onDismissDream ?: activityExit?.takeIf { activityExitVisible }
-        exit?.let { dismiss ->
-            StandByExitButton(
-                onClick = dismiss,
-                modifier = Modifier.align(Alignment.TopEnd).padding(end = 8.dp),
-                background = theme.background,
-                foreground = theme.primary,
-                label = stringResource(
-                    if (actions.onDismissDream != null) R.string.exit_dream_label
-                    else R.string.exit_standby_label,
-                ),
-            )
+        // Measure the animated bounds, including the end inset, so the track follows the
+        // button even when the label, font scale or direction changes mid-transition.
+        Box(Modifier.align(Alignment.TopEnd).onSizeChanged { exitWidth = it.width }) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = exit != null,
+                enter = expandHorizontally(tween(duration), expandFrom = Alignment.Start) + fadeIn(tween(duration)),
+                exit = shrinkHorizontally(tween(duration), shrinkTowards = Alignment.Start) + fadeOut(tween(duration)),
+            ) {
+                StandByExitButton(
+                    onClick = { exit?.invoke() },
+                    modifier = Modifier.padding(end = 8.dp),
+                    background = theme.background,
+                    foreground = theme.primary,
+                    label = stringResource(
+                        if (actions.onDismissDream != null) R.string.exit_dream_label
+                        else R.string.exit_standby_label,
+                    ),
+                )
+            }
         }
 
         AnimatedVisibility(

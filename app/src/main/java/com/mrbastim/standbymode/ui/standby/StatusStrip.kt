@@ -18,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,12 +45,19 @@ internal fun StandBySettings.showsWidget(page: Int, type: StandByWidgetType): Bo
         )
 
 @Composable
-internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, weather: WeatherState, page: Int, previewTrack: Boolean = false) {
+internal fun StatusStrip(
+    settings: StandBySettings,
+    charging: ChargingState,
+    weather: WeatherState,
+    page: Int,
+    previewTrack: Boolean = false,
+    exitWidth: Dp = 0.dp,
+) {
     val theme = LocalStandByTheme.current
     val options = settings.strip
     val duration = motionMs(settings)
     Row(
-        Modifier.fillMaxWidth().padding(start = 22.dp, end = 108.dp).height(36.dp),
+        Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp + exitWidth).height(36.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
