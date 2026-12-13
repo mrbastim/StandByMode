@@ -26,8 +26,27 @@ jobs:
       - name: Run unit tests (retry transient Robolectric downloads)
         run: python3 .github/scripts/retry_robolectric_tests.py
 
+      - name: Compute preview version from the latest stable release
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]
+          name="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))-dev"
+          code=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/gradle.properties?ref=$tag" |
+            sed -n 's/^standbyVersionCode=//p')
+          [[ "$code" =~ ^[0-9]+$ ]]
+          echo "code=$((code + 1))" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
       - name: Lint and assemble without release secrets
-        run: ./gradlew --no-daemon lintDebug assembleDebug assembleRelease
+        run: |
+          ./gradlew --no-daemon lintDebug assembleDebug assembleRelease \
+            -PstandbyVersionCode=${{ steps.preview.outputs.code }} \
+            -PstandbyVersionName=${{ steps.preview.outputs.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-release
