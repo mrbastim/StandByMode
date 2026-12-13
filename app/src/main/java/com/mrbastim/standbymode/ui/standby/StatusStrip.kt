@@ -66,18 +66,18 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
                 Text((if (charging.isCharging) "ϟ " else "") + value,
                     Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
                     color = if (capsule) theme.background else theme.primary,
-                    fontWeight = FontWeight.SemiBold, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1)
+                    fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 1)
             }
         }
         if (page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)) {
             val pattern = if (settings.use24HourClock) "HH:mm" else "h:mm a"
             Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
-                color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
+                color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1)
         }
         if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
             val report = weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
             Crossfade(report, animationSpec = tween(duration), label = "Weather") {
-                Text(it.orEmpty(), color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1)
+                Text(it.orEmpty(), color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -88,7 +88,7 @@ internal fun StatusStrip(settings: StandBySettings, charging: ChargingState, wea
             val track = if (music.isPlaying) "♫  " + listOf(music.title, music.artist)
                 .filter { it.isNotBlank() }.joinToString(" · ") else ""
             Crossfade(track, animationSpec = tween(duration), label = "Track") {
-                Text(it, color = theme.secondary, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = theme.secondary, fontSize = 14.sp, lineHeight = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
