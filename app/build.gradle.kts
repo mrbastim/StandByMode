@@ -51,8 +51,9 @@ android {
 
     buildTypes {
         getByName("debug") {
-            if (providers.gradleProperty("standbyIsolatedDebug").orNull == "true") {
-                applicationIdSuffix = ".uitest"
+            when (providers.gradleProperty("standbyIsolatedDebug").orNull) {
+                "true" -> applicationIdSuffix = ".uitest"
+                "verify" -> applicationIdSuffix = ".uitest.verify"
             }
         }
         getByName("release") {

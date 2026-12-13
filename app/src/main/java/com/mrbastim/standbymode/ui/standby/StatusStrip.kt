@@ -82,15 +82,11 @@ internal fun StatusStrip(
                     fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1)
             }
         }
-        if (page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)) {
-            val pattern = if (settings.use24HourClock) "HH:mm" else "h:mm a"
-            Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
-                color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
-        }
+        val showTime = page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
         val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
             weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
         } else null
-        StripText(report.orEmpty(), duration, Alignment.CenterStart, "Weather")
+        TimeAndWeather(showTime, report, settings.use24HourClock, duration)
         Spacer(Modifier.weight(1f))
         val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
             val context = LocalContext.current
@@ -99,6 +95,39 @@ internal fun StatusStrip(
             music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
         } else ""
         StripText(track, duration, Alignment.CenterEnd, "Track")
+    }
+}
+
+// Animate the entire group. The outgoing forecast keeps its original position
+// while the calendar clock takes over. Minute ticks do not change the target.
+@Composable
+private fun TimeAndWeather(showTime: Boolean, report: String?, use24Hour: Boolean, duration: Int) {
+    val color = LocalStandByTheme.current.secondary
+    AnimatedContent(
+        targetState = showTime to report,
+        contentAlignment = Alignment.CenterStart,
+        transitionSpec = {
+            val replacing = (initialState.first || initialState.second != null) &&
+                (targetState.first || targetState.second != null)
+            val fade = if (replacing) duration / 2 else duration
+            val slide = duration > 100 && !replacing
+            val enter = fadeIn(tween(fade, delayMillis = duration - fade)) +
+                slideInVertically(tween(duration)) { if (slide) it / 5 else 0 }
+            val leave = fadeOut(tween(fade)) + slideOutVertically(tween(duration)) { if (slide) -it / 5 else 0 }
+            (enter togetherWith leave).using(null)
+        },
+        label = "Time and weather",
+    ) { (clock, forecast) ->
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (clock) {
+                val pattern = if (use24Hour) "HH:mm" else "h:mm a"
+                Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
+                    color = color, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
+            }
+            if (forecast != null) {
+                Text(forecast, color = color, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
+            }
+        }
     }
 }
 
