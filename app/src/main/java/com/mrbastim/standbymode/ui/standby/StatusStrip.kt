@@ -1,6 +1,11 @@
 package com.mrbastim.standbymode.ui.standby
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.selection.toggleable
@@ -82,21 +87,40 @@ internal fun StatusStrip(
             Text(rememberStandByTime(false).format(DateTimeFormatter.ofPattern(pattern)),
                 color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
         }
-        if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
-            val report = weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
-            Crossfade(report, animationSpec = tween(duration), label = "Weather") {
-                Text(it.orEmpty(), color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1)
-            }
-        }
+        val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
+            weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
+        } else null
+        StripText(report.orEmpty(), duration, Alignment.CenterStart, "Weather")
         Spacer(Modifier.weight(1f))
-        if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
+        val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
             val context = LocalContext.current
             val repository = remember(context) { MusicRepository(context) }
             val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
-            val track = music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
-            Crossfade(track, animationSpec = tween(duration), label = "Track") {
-                Text(it, color = theme.secondary, fontSize = 15.sp, lineHeight = 19.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
+        } else ""
+        StripText(track, duration, Alignment.CenterEnd, "Track")
+    }
+}
+
+// Keep the transition mounted when a duplicate widget takes over or playback stops.
+// The exit button alone controls horizontal motion, including during a track change.
+@Composable
+private fun StripText(value: String, duration: Int, alignment: Alignment, label: String) {
+    val color = LocalStandByTheme.current.secondary
+    AnimatedContent(
+        targetState = value,
+        contentAlignment = alignment,
+        label = label,
+        transitionSpec = {
+            val slide = duration > 100 && (initialState.isEmpty() || targetState.isEmpty())
+            val enter = fadeIn(tween(duration)) + slideInVertically(tween(duration)) { if (slide) it / 5 else 0 }
+            val leave = fadeOut(tween(duration)) + slideOutVertically(tween(duration)) { if (slide) -it / 5 else 0 }
+            (enter togetherWith leave).using(null)
+        },
+    ) { text ->
+        if (text.isNotEmpty()) {
+            Text(text, color = color, fontSize = 15.sp, lineHeight = 19.sp,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

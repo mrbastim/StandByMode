@@ -5,6 +5,13 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.mrbastim.standbymode.data.weather.WeatherState
 import kotlin.math.roundToInt
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -117,8 +124,15 @@ private fun EditorialDate(today: LocalDate, locale: Locale, settings: StandBySet
             Text(today.format(DateTimeFormatter.ofPattern("EEEE, LLLL", locale))
                 .replaceFirstChar { it.titlecase(locale) }, color = theme.secondary, fontSize = caption,
                 textAlign = TextAlign.Center, maxLines = 2)
-            if (settings.strip.weather.calendar) {
-                androidx.compose.animation.Crossfade(weather, animationSpec = androidx.compose.animation.core.tween(motionMs(settings)),
+            val duration = motionMs(settings)
+            AnimatedVisibility(
+                visible = settings.strip.weather.calendar,
+                enter = fadeIn(tween(duration)) +
+                    expandVertically(tween(duration)),
+                exit = fadeOut(tween(duration)) +
+                    shrinkVertically(tween(duration)),
+            ) {
+                Crossfade(weather, animationSpec = tween(duration),
                     label = "Calendar forecast") { report ->
                     val temp = report.temperatureCelsius
                     if (temp != null) {
