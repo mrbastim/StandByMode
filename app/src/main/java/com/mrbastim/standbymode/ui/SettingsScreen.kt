@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.activity.compose.BackHandler
 import com.mrbastim.standbymode.data.settings.HomePalette
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
+import com.mrbastim.standbymode.ui.standby.CalendarPage
+import com.mrbastim.standbymode.ui.standby.DualWidgetPage
 import com.mrbastim.standbymode.ui.standby.FullClockPage
 import com.mrbastim.standbymode.ui.standby.StandByThemeProvider
 import com.mrbastim.standbymode.ui.standby.ThemedBackground
@@ -155,7 +158,7 @@ fun SettingsScreen(
                         Text(stringResource(page.title), Modifier.fillMaxWidth(), fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
                     }
                     if (page in listOf(SettingsPage.Home, SettingsPage.Appearance, SettingsPage.Format)) {
-                        ClockPreview(state)
+                        ClockPreview(state, page = if (page == SettingsPage.Home) state.settings.activePage else StandByPage.CLOCK)
                     }
                     when (page) {
                         SettingsPage.Home -> {
@@ -476,19 +479,23 @@ private fun PageLink(page: SettingsPage, value: String = "", onClick: () -> Unit
 }
 
 @Composable
-internal fun ClockPreview(state: StandByUiState, studio: Boolean = false, previewTrack: Boolean = false) {
+internal fun ClockPreview(state: StandByUiState, studio: Boolean = false, previewTrack: Boolean = false, page: StandByPage = StandByPage.CLOCK) {
     BoxWithConstraints(
         (if (studio) Modifier.fillMaxSize() else Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(844f / 390f).clip(RoundedCornerShape(20.dp)))
             .clearAndSetSemantics { },
     ) {
-        // Render the same clock at landscape dimensions inside the small card.
+        // Render the same page at landscape dimensions inside the small card.
         val previewDensity = Density(minOf(constraints.maxWidth / 844f, constraints.maxHeight / 390f).coerceAtLeast(.1f), fontScale = 1f)
         CompositionLocalProvider(LocalDensity provides previewDensity) {
             StandByThemeProvider(state.settings) {
                 ThemedBackground(state.settings) {
                     Column {
-                        com.mrbastim.standbymode.ui.standby.StatusStrip(state.settings, state.charging, state.weather, 1, previewTrack)
-                        FullClockPage(state.settings, state.nextAlarm) {}
+                        com.mrbastim.standbymode.ui.standby.StatusStrip(state.settings, state.charging, state.weather, page.ordinal, previewTrack)
+                        when (page) {
+                            StandByPage.WIDGETS -> DualWidgetPage(state.settings, state.nextAlarm, state.weather) {}
+                            StandByPage.CLOCK -> FullClockPage(state.settings, state.nextAlarm) {}
+                            StandByPage.CALENDAR -> CalendarPage(state.weather, state.settings, state.nextAlarm)
+                        }
                     }
                 }
             }

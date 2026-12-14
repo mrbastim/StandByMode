@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui.standby
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -118,9 +119,13 @@ private fun StandByDisplayContent(
     actions: StandByActions,
 ) {
     val pagerState = rememberPagerState(
-        initialPage = if (actions.onExitPreview != null) 1 else 0,
-        pageCount = { 3 },
+        initialPage = settings.activePage.ordinal,
+        pageCount = { StandByPage.entries.size },
     )
+    LaunchedEffect(pagerState.settledPage) {
+        val page = StandByPage.entries[pagerState.settledPage]
+        if (page != settings.activePage) actions.onPageChanged?.invoke(page)
+    }
     var editingStack by remember { mutableStateOf<WidgetColumn?>(null) }
     var editingClock by remember { mutableStateOf(false) }
     var indicatorVisible by remember { mutableStateOf(false) }
@@ -172,12 +177,12 @@ private fun StandByDisplayContent(
                     modifier = Modifier.fillMaxSize(),
                     userScrollEnabled = editingStack == null && !editingClock,
                 ) { page ->
-                    when (page) {
-                        0 -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                    when (StandByPage.entries[page]) {
+                        StandByPage.WIDGETS -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
                             editingStack = it
                         }
-                        1 -> FullClockPage(settings, nextAlarm) { editingClock = true }
-                        2 -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
+                        StandByPage.CLOCK -> FullClockPage(settings, nextAlarm) { editingClock = true }
+                        StandByPage.CALENDAR -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
                     }
                 }
             }

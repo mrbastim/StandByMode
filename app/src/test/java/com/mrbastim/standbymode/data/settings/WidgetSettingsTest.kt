@@ -4,6 +4,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class WidgetSettingsTest {
+    @Test
+    fun savedPageRestoresByNameAndDefaultsToClock() {
+        for (page in StandByPage.entries) {
+            assertEquals(page, StandByPage.fromSavedName(page.name))
+        }
+        assertEquals(StandByPage.CLOCK, StandByPage.fromSavedName(null))
+        assertEquals(StandByPage.CLOCK, StandByPage.fromSavedName("UNKNOWN"))
+    }
+
     private val defaults = listOf(StandByWidgetType.CLOCK, StandByWidgetType.BATTERY)
 
     @Test
