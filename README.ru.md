@@ -37,13 +37,13 @@
 
 Актуальный интерфейс dev-сборки, английский язык, тёмные темы. Последняя стабильная версия APK может выглядеть иначе. Нажмите на изображение, чтобы открыть его в полном разрешении.
 
-| Часы и таймер | Календарь и прогноз |
+| Экран часов и таймер | Экран календаря и прогноз |
 | --- | --- |
 | ![Цифровые часы, таймер и общая строка статуса](assets/screenshots/digital-timer.png) | ![Адаптивный календарь месяца с погодой](assets/screenshots/calendar.png) |
 | **StandBy Studio** | **Мировые часы** |
 | ![Живое превью часов и выбор темы в StandBy Studio](assets/screenshots/studio.png) | ![Местное время и London в мировых часах](assets/screenshots/world-clock.png) |
-| **Колонки виджетов** | **Ночной режим и Pomodoro** |
-| ![Виджеты часов и даты с общей строкой статуса](assets/screenshots/widgets.png) | ![Digital Split и Pomodoro в ночной палитре](assets/screenshots/night-pomodoro.png) |
+| **Экран виджетов: часы и погода** | **Ночной режим и Pomodoro** |
+| ![Виджеты часов и погоды с общей строкой статуса](assets/screenshots/widgets.png) | ![Digital Split и Pomodoro в ночной палитре](assets/screenshots/night-pomodoro.png) |
 | **Настройки с живым превью** | **AMOLED Protection** |
 | <img src="assets/screenshots/settings-home.png" alt="Новые настройки с живым превью часов" width="280"> | <img src="assets/screenshots/protection.png" alt="Настройки яркости и AMOLED Protection" width="280"> |
 

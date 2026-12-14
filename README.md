@@ -37,13 +37,13 @@ Place your phone horizontally on a stand to see **clocks, music, a calendar, wea
 
 Current development interface, English language, dark themes. These images preview the dev build; the latest stable APK may look different. Tap an image to view it at full resolution.
 
-| Clock and timer | Calendar and forecast |
+| Clock page and timer | Calendar page and forecast |
 | --- | --- |
 | ![Digital clock, timer and shared status bar](assets/screenshots/digital-timer.png) | ![Adaptive month calendar with weather](assets/screenshots/calendar.png) |
 | **StandBy Studio** | **World Clock** |
 | ![Live clock preview and theme controls in StandBy Studio](assets/screenshots/studio.png) | ![Local time and London in World Clock](assets/screenshots/world-clock.png) |
-| **Widget columns** | **Night mode and Pomodoro** |
-| ![Clock and date widget columns with shared status bar](assets/screenshots/widgets.png) | ![Digital Split and Pomodoro in the night palette](assets/screenshots/night-pomodoro.png) |
+| **Widget page: clock and weather** | **Night mode and Pomodoro** |
+| ![Clock and weather widgets with shared status bar](assets/screenshots/widgets.png) | ![Digital Split and Pomodoro in the night palette](assets/screenshots/night-pomodoro.png) |
 | **Settings with live preview** | **AMOLED Protection** |
 | <img src="assets/screenshots/settings-home.png" alt="Redesigned settings with live clock preview" width="280"> | <img src="assets/screenshots/protection.png" alt="Brightness and AMOLED Protection settings" width="280"> |
 
