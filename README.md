@@ -18,6 +18,8 @@
 <p align="center">
   <a href="https://github.com/mrbastim/StandByMode/releases/latest/download/standbymode.apk"><strong>⬇ Download APK</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://orionstore.io/#download">Orion Store</a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/mrbastim/StandByMode/releases">All releases</a>
   &nbsp;·&nbsp;
   <a href="#get-started">Get started</a>
@@ -54,7 +56,7 @@ English interface, dark themes. Tap an image to view it at full resolution.
 
 ## 🚀 Get started
 
-1. **Install the app.** Download the APK above and open it on your phone. Android may ask you to allow installation from the chosen source.
+1. **Install the app.** Download the APK above, or find StandByMode in [Orion Store](https://orionstore.io/#download). Android may ask you to allow installation from the chosen source.
 2. **Try it without a charger.** Launch StandByMode and tap **Preview StandBy** to explore the interface and customize its appearance.
 3. **Use automatic activation.** Keep the app open, connect a charger, and turn the phone to landscape. With **Automatic activation** enabled, StandBy appears automatically.
 4. **Optionally enable the Android screen saver.** Tap **Open Android screen saver settings** in the app, select **StandByMode**, and configure it to run while charging. Some manufacturers do not expose this option.
