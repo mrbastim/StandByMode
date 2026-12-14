@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mrbastim.standbymode.data.settings.ScreenTimeout
@@ -153,6 +154,7 @@ class StandByViewModel(
     fun dismissStandBy() { automaticModeDismissed.value = true }
     fun toggleWidget(column: WidgetColumn, widget: StandByWidgetType) =
         update { toggleWidget(column, widget) }
+    fun rememberPage(page: StandByPage) = settingsRepository.rememberPage(page)
     fun rememberActiveWidget(column: WidgetColumn, widget: StandByWidgetType) =
         settingsRepository.rememberActiveWidget(column, widget)
     fun moveWidget(column: WidgetColumn, fromIndex: Int, toIndex: Int) =

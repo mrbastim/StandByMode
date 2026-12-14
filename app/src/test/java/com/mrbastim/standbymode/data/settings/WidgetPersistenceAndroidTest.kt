@@ -12,6 +12,20 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28, 35])
 class WidgetPersistenceAndroidTest {
+    @Test fun selectedPageSurvivesReopeningSettings() = runBlocking {
+        val context = RuntimeEnvironment.getApplication()
+        val repo = SettingsRepository(context)
+        val original = repo.settings.first().activePage
+        try {
+            for (page in StandByPage.entries) {
+                repo.setActivePage(page)
+                assertEquals(page, SettingsRepository(context).settings.first().activePage)
+            }
+        } finally {
+            repo.setActivePage(original)
+        }
+    }
+
     @Test fun selectedWidgetTypesRoundTripIndependentlyAndSurviveReorder() = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         val repo = SettingsRepository(context)

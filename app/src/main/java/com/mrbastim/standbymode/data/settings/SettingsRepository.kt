@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.map
 private val Context.settingsDataStore by preferencesDataStore(name = "standby_settings")
 
 // A settled swipe must be saved even if the Activity/DreamService is immediately closed.
-private val activeWidgetWrites by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
+private val selectionWrites by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
 
 private val defaultLeftWidgets = listOf(StandByWidgetType.CLOCK)
 private val defaultRightWidgets = listOf(StandByWidgetType.DATE)
@@ -77,6 +77,7 @@ class SettingsRepository(private val context: Context) {
         val protectionTransitionSeconds = intPreferencesKey("display_protection_transition_seconds")
         val protectionAmbientLight = booleanPreferencesKey("display_protection_ambient_light")
         val protectionReleaseAfterMinutes = intPreferencesKey("display_protection_release_after_minutes")
+        val activePage = stringPreferencesKey("active_page")
         val automaticMode = booleanPreferencesKey("automatic_mode")
         val use24Hour = booleanPreferencesKey("use_24_hour")
         val showSeconds = booleanPreferencesKey("show_seconds")
@@ -134,6 +135,7 @@ class SettingsRepository(private val context: Context) {
                     ambientLight = preferences[Keys.protectionAmbientLight] ?: false,
                     releaseAfterMinutes = preferences[Keys.protectionReleaseAfterMinutes] ?: 0,
                 ).normalized(),
+                activePage = StandByPage.fromSavedName(preferences[Keys.activePage]),
                 automaticModeEnabled = preferences[Keys.automaticMode] ?: true,
                 use24HourClock = preferences[Keys.use24Hour] ?: true,
                 showSeconds = preferences[Keys.showSeconds] ?: false,
@@ -285,8 +287,20 @@ class SettingsRepository(private val context: Context) {
         }
     }
 
+    internal suspend fun setActivePage(page: StandByPage) = setEnum(Keys.activePage, page)
+
+    fun rememberPage(page: StandByPage) {
+        selectionWrites.launch {
+            try {
+                setActivePage(page)
+            } catch (error: IOException) {
+                Log.w("StandBySettings", "Unable to persist active page", error)
+            }
+        }
+    }
+
     fun rememberActiveWidget(column: WidgetColumn, widget: StandByWidgetType) {
-        activeWidgetWrites.launch {
+        selectionWrites.launch {
             try {
                 setActiveWidget(column, widget)
             } catch (error: IOException) {

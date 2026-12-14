@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui.standby
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -37,6 +38,7 @@ data class StandByActions(
     val onExitPreview: (() -> Unit)? = null,
     val onToggleWidget: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onMoveWidget: ((WidgetColumn, Int, Int) -> Unit)? = null,
+    val onPageChanged: ((StandByPage) -> Unit)? = null,
     val onActiveWidgetChanged: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onClockFaceChanged: ((ClockFace) -> Unit)? = null,
     val onClockColorChanged: ((ClockColor) -> Unit)? = null,

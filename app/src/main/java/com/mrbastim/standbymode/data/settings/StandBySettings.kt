@@ -8,7 +8,16 @@ data class HomePalette(
     val accent: Long = 0xFFFFFFFF,
 )
 
+enum class StandByPage {
+    WIDGETS, CLOCK, CALENDAR;
+
+    companion object {
+        fun fromSavedName(name: String?) = entries.firstOrNull { it.name == name } ?: CLOCK
+    }
+}
+
 data class StandBySettings(
+    val activePage: StandByPage = StandByPage.CLOCK,
     val displayProtection: DisplayProtectionSettings = DisplayProtectionSettings(),
     val automaticModeEnabled: Boolean = true,
     val use24HourClock: Boolean = true,
