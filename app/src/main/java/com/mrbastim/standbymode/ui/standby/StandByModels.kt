@@ -94,16 +94,13 @@ fun BurnInContainer(enabled: Boolean, content: @Composable () -> Unit) {
             position = (position + 1) % offsets.size
         }
     }
-    val shift = androidx.compose.animation.core.animateIntOffsetAsState(
-        targetValue = if (enabled) offsets[position] else IntOffset.Zero,
-        animationSpec = androidx.compose.animation.core.tween(4_000),
-        label = "OLED shift",
-    )
     Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(if (enabled) 3.dp else 0.dp)
-            .offset { shift.value },
+            // Apply the small offset directly to keep pixel shifting unobtrusive.
+            // Animating between positions draws attention to the movement.
+            .offset { if (enabled) offsets[position] else IntOffset.Zero },
     ) {
         content()
     }
