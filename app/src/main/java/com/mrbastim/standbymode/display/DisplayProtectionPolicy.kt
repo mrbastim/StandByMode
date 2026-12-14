@@ -165,8 +165,9 @@ class AmbientLightFilter {
             acceptedAt = now
         }
 
-        // Near darkness is separate from the ordinary dim-room brightness bucket.
-        val nextDark = if (darkCandidate) value < 3f else value <= 1f
+        // A covered light sensor can still report a few lux. Use a higher exit
+        // threshold so small fluctuations in darkness don't switch themes.
+        val nextDark = if (darkCandidate) value < 8f else value <= 5f
         if (nextDark != darkCandidate) {
             darkCandidate = nextDark
             darkCandidateSince = now

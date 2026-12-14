@@ -16,7 +16,7 @@ class AmbientLightFilterTest {
         val filter = AmbientLightFilter()
         filter.observe(0, 0f)
         assertTrue(filter.isDark(10_000))
-        filter.observe(11_000, 5f)
+        filter.observe(11_000, 12f)
         for (second in 12..25) filter.isDark(second * 1000L)
         assertFalse(filter.isDark(26_000))
         assertTrue(filter.factor(26_000) > 0f)
