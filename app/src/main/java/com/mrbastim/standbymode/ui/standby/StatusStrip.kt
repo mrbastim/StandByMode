@@ -64,57 +64,63 @@ internal fun StatusStrip(
     val theme = LocalStandByTheme.current
     val options = settings.strip
     val duration = motionMs(settings)
-    Row(
+    BoxWithConstraints(
         Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp + exitWidth).height(36.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (options.battery != BatteryDisplay.HIDDEN) {
-            val value = charging.batteryPercent.coerceIn(0, 100)
-            val capsule = options.battery == BatteryDisplay.CAPSULE
-            val label = stringResource(if (charging.isCharging) R.string.widget_charging else R.string.widget_battery)
-            Box(Modifier.clearAndSetSemantics { contentDescription = "$label $value%" }
-                .then(if (capsule) Modifier.clip(CircleShape).background(theme.primary.copy(alpha = .55f))
-                    else Modifier), contentAlignment = Alignment.Center) {
-                if (capsule) Box(Modifier.matchParentSize().drawBehind {
-                    drawRect(theme.primary, size = size.copy(width = size.width * value / 100f))
-                })
-                Text((if (charging.isCharging) "ϟ " else "") + value,
-                    Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
-                    color = if (capsule) theme.background else theme.primary,
-                    fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp,
-                    letterSpacing = if (capsule) (-0.5).sp else 0.sp, maxLines = 1)
-            }
-        }
-        val showTime = page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
-        val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
-            weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
-        } else null
-        if (options.weather == WeatherDisplay.STRIP) {
-            // The forecast stays visible across pages. Grow only the clock slot.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AnimatedVisibility(
-                    visible = showTime,
-                    enter = expandHorizontally(tween(duration), expandFrom = Alignment.Start) + fadeIn(tween(duration)),
-                    exit = shrinkHorizontally(tween(duration), shrinkTowards = Alignment.Start) + fadeOut(tween(duration)),
-                ) {
-                    Box(Modifier.padding(end = if (report != null) 12.dp else 0.dp)) {
-                        StripClock(settings.use24HourClock)
-                    }
+        val trackMaxWidth = maxWidth * 0.4f
+        Row(
+            Modifier.fillMaxSize(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (options.battery != BatteryDisplay.HIDDEN) {
+                val value = charging.batteryPercent.coerceIn(0, 100)
+                val capsule = options.battery == BatteryDisplay.CAPSULE
+                val label = stringResource(if (charging.isCharging) R.string.widget_charging else R.string.widget_battery)
+                Box(Modifier.clearAndSetSemantics { contentDescription = "$label $value%" }
+                    .then(if (capsule) Modifier.clip(CircleShape).background(theme.primary.copy(alpha = .55f))
+                        else Modifier), contentAlignment = Alignment.Center) {
+                    if (capsule) Box(Modifier.matchParentSize().drawBehind {
+                        drawRect(theme.primary, size = size.copy(width = size.width * value / 100f))
+                    })
+                    Text((if (charging.isCharging) "ϟ " else "") + value,
+                        Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
+                        color = if (capsule) theme.background else theme.primary,
+                        fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp,
+                        letterSpacing = if (capsule) (-0.5).sp else 0.sp, maxLines = 1)
                 }
-                StripText(report.orEmpty(), duration, Alignment.CenterStart, "Weather")
             }
-        } else {
-            TimeAndWeather(showTime, report, settings.use24HourClock, duration)
+            val showTime = page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
+            val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
+                weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
+            } else null
+            if (options.weather == WeatherDisplay.STRIP) {
+                // The forecast stays visible across pages. Grow only the clock slot.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AnimatedVisibility(
+                        visible = showTime,
+                        enter = expandHorizontally(tween(duration), expandFrom = Alignment.Start) + fadeIn(tween(duration)),
+                        exit = shrinkHorizontally(tween(duration), shrinkTowards = Alignment.Start) + fadeOut(tween(duration)),
+                    ) {
+                        Box(Modifier.padding(end = if (report != null) 12.dp else 0.dp)) {
+                            StripClock(settings.use24HourClock)
+                        }
+                    }
+                    StripText(report.orEmpty(), duration, Alignment.CenterStart, "Weather")
+                }
+            } else {
+                TimeAndWeather(showTime, report, settings.use24HourClock, duration)
+            }
+            Spacer(Modifier.weight(1f))
+            val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
+                val context = LocalContext.current
+                val repository = remember(context) { MusicRepository(context) }
+                val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
+                music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
+            } else ""
+            StripText(track, duration, Alignment.CenterEnd, "Track",
+                Modifier.widthIn(max = trackMaxWidth))
         }
-        Spacer(Modifier.weight(1f))
-        val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
-            val context = LocalContext.current
-            val repository = remember(context) { MusicRepository(context) }
-            val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
-            music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
-        } else ""
-        StripText(track, duration, Alignment.CenterEnd, "Track")
     }
 }
 
@@ -157,9 +163,12 @@ private fun TimeAndWeather(showTime: Boolean, report: String?, use24Hour: Boolea
 // Keep the transition mounted when a duplicate widget takes over or playback stops.
 // The exit button alone controls horizontal motion, including during a track change.
 @Composable
-private fun StripText(value: String, duration: Int, alignment: Alignment, label: String) {
+private fun StripText(
+    value: String, duration: Int, alignment: Alignment, label: String, modifier: Modifier = Modifier,
+) {
     val color = LocalStandByTheme.current.secondary
     AnimatedContent(
+        modifier = modifier,
         targetState = value,
         contentAlignment = alignment,
         label = label,
