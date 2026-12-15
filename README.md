@@ -31,8 +31,6 @@ Place your phone horizontally on a stand to see **clocks, music, a calendar, wea
 
 **Free · Open source · No root required.**
 
-> **Upgrading from StandBy Extended 1.0.6 or earlier?** StandByMode 1.1.0 uses a new Android application ID (`com.mrbastim.standbymode`, previously `com.mrbastim.standby.extended`). Android installs it as a separate app, not an update. Existing settings are not migrated; both apps may coexist. StandByMode also remains independent of [StandBy-Android](https://github.com/emretenoz/StandBy-Android).
-
 ## Screenshots
 
 Current development interface, English language, dark themes. These images preview the dev build; the latest stable APK may look different. Tap an image to view it at full resolution.
