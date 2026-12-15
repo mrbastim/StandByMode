@@ -1,10 +1,29 @@
 package com.mrbastim.standbymode.ui
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StandByActivationTest {
+    @Test
+    fun manualLaunchInPortraitWaitsForLandscapeBeforeReturningToSettings() {
+        var session = ManualStandBySession.WAITING_FOR_LANDSCAPE
+        session = session.onOrientation(false)
+        assertEquals(ManualStandBySession.WAITING_FOR_LANDSCAPE, session)
+        session = session.onOrientation(true)
+        assertEquals(ManualStandBySession.LANDSCAPE, session)
+        session = session.onOrientation(false)
+        assertEquals(ManualStandBySession.INACTIVE, session)
+        assertEquals(ManualStandBySession.INACTIVE, session.onOrientation(true))
+    }
+
+    @Test
+    fun manualLaunchInLandscapeReturnsToSettingsOnPortrait() {
+        assertEquals(ManualStandBySession.INACTIVE,
+            ManualStandBySession.LANDSCAPE.onOrientation(false))
+    }
+
     @Test
     fun previewAlwaysActivatesStandBy() {
         assertTrue(

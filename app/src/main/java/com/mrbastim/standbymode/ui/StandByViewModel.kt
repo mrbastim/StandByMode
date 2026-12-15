@@ -54,12 +54,23 @@ internal fun shouldActivateStandBy(
 ): Boolean = isPreviewMode ||
     (automaticModeEnabled && isCharging && isLandscape && !automaticModeDismissed)
 
+internal enum class ManualStandBySession {
+    INACTIVE, WAITING_FOR_LANDSCAPE, LANDSCAPE;
+
+    fun onOrientation(isLandscape: Boolean): ManualStandBySession = when {
+        this == INACTIVE -> INACTIVE
+        isLandscape -> LANDSCAPE
+        this == LANDSCAPE -> INACTIVE
+        else -> WAITING_FOR_LANDSCAPE
+    }
+}
+
 class StandByViewModel(
     private val settingsRepository: SettingsRepository,
     systemStateRepository: SystemStateRepository,
     weatherRepository: WeatherRepository,
 ) : ViewModel() {
-    private val previewMode = MutableStateFlow(false)
+    private val previewMode = MutableStateFlow(ManualStandBySession.INACTIVE)
     private val automaticModeDismissed = MutableStateFlow(false)
     private val systemSources = MutableStateFlow(systemStateRepository)
 
@@ -96,6 +107,7 @@ class StandByViewModel(
 
     // A new charging/landscape session can activate again after the user leaves StandBy.
     private val activationState = baseState.onEach { state ->
+        previewMode.value = previewMode.value.onOrientation(state.isLandscape)
         val automaticActivationAllowed = shouldActivateStandBy(
             automaticModeEnabled = state.settings.automaticModeEnabled,
             isCharging = state.charging.isCharging,
@@ -109,7 +121,8 @@ class StandByViewModel(
 
     val uiState: StateFlow<StandByUiState> = combine(
         activationState, previewMode, automaticModeDismissed,
-    ) { state, isPreviewMode, dismissed ->
+    ) { state, manualSession, dismissed ->
+        val isPreviewMode = manualSession != ManualStandBySession.INACTIVE
         state.copy(
             isStandByActive = shouldActivateStandBy(
                 automaticModeEnabled = state.settings.automaticModeEnabled,
@@ -149,8 +162,11 @@ class StandByViewModel(
     fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) =
         update { setCustomColors(background, primary, secondary, accent) }
     fun setScreenTimeout(value: ScreenTimeout) = update { setScreenTimeout(value) }
-    fun startPreview() { previewMode.value = true }
-    fun stopPreview() { previewMode.value = false }
+    fun startPreview() {
+        previewMode.value = if (uiState.value.isLandscape) ManualStandBySession.LANDSCAPE
+            else ManualStandBySession.WAITING_FOR_LANDSCAPE
+    }
+    fun stopPreview() { previewMode.value = ManualStandBySession.INACTIVE }
     fun dismissStandBy() { automaticModeDismissed.value = true }
     fun toggleWidget(column: WidgetColumn, widget: StandByWidgetType) =
         update { toggleWidget(column, widget) }

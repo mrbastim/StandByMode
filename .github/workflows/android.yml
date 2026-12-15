@@ -32,8 +32,27 @@ jobs:
       - name: Run unit tests (retry transient Robolectric downloads)
         run: python3 .github/scripts/retry_robolectric_tests.py
 
+      - name: Compute PR version code
+        if: github.event_name == 'pull_request'
+        id: pr-version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          code=$(gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/gradle.properties?ref=$tag" |
+            sed -n 's/^standbyVersionCode=//p')
+          [[ "$code" =~ ^[0-9]+$ ]]
+          echo "code=$((code + 1))" >> "$GITHUB_OUTPUT"
+
       - name: Lint and assemble
+        if: github.event_name != 'pull_request'
         run: ./gradlew lintDebug assembleDebug assembleRelease
+
+      - name: Lint and assemble PR
+        if: github.event_name == 'pull_request'
+        run: ./gradlew lintDebug assembleDebug assembleRelease -PstandbyVersionCode=${{ steps.pr-version.outputs.code }}
 
       - name: Upload installable PR APK
         if: github.event_name == 'pull_request'
