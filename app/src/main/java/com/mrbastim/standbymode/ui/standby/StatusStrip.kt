@@ -82,7 +82,8 @@ internal fun StatusStrip(
                 Text((if (charging.isCharging) "ϟ " else "") + value,
                     Modifier.padding(horizontal = if (capsule) 5.dp else 0.dp),
                     color = if (capsule) theme.background else theme.primary,
-                    fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 1)
+                    fontWeight = FontWeight.SemiBold, fontSize = 12.sp, lineHeight = 14.sp,
+                    letterSpacing = if (capsule) (-0.5).sp else 0.sp, maxLines = 1)
             }
         }
         val showTime = page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
