@@ -1,14 +1,15 @@
 package com.mrbastim.standbymode.ui
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mrbastim.standbymode.data.settings.ScreenTimeout
 import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockColor
+import com.mrbastim.standbymode.data.settings.HomePalette
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
 import com.mrbastim.standbymode.data.settings.StandByThemeId
@@ -53,12 +54,23 @@ internal fun shouldActivateStandBy(
 ): Boolean = isPreviewMode ||
     (automaticModeEnabled && isCharging && isLandscape && !automaticModeDismissed)
 
+internal enum class ManualStandBySession {
+    INACTIVE, WAITING_FOR_LANDSCAPE, LANDSCAPE;
+
+    fun onOrientation(isLandscape: Boolean): ManualStandBySession = when {
+        this == INACTIVE -> INACTIVE
+        isLandscape -> LANDSCAPE
+        this == LANDSCAPE -> INACTIVE
+        else -> WAITING_FOR_LANDSCAPE
+    }
+}
+
 class StandByViewModel(
     private val settingsRepository: SettingsRepository,
     systemStateRepository: SystemStateRepository,
     weatherRepository: WeatherRepository,
 ) : ViewModel() {
-    private val previewMode = MutableStateFlow(false)
+    private val previewMode = MutableStateFlow(ManualStandBySession.INACTIVE)
     private val automaticModeDismissed = MutableStateFlow(false)
     private val systemSources = MutableStateFlow(systemStateRepository)
 
@@ -95,6 +107,7 @@ class StandByViewModel(
 
     // A new charging/landscape session can activate again after the user leaves StandBy.
     private val activationState = baseState.onEach { state ->
+        previewMode.value = previewMode.value.onOrientation(state.isLandscape)
         val automaticActivationAllowed = shouldActivateStandBy(
             automaticModeEnabled = state.settings.automaticModeEnabled,
             isCharging = state.charging.isCharging,
@@ -108,7 +121,8 @@ class StandByViewModel(
 
     val uiState: StateFlow<StandByUiState> = combine(
         activationState, previewMode, automaticModeDismissed,
-    ) { state, isPreviewMode, dismissed ->
+    ) { state, manualSession, dismissed ->
+        val isPreviewMode = manualSession != ManualStandBySession.INACTIVE
         state.copy(
             isStandByActive = shouldActivateStandBy(
                 automaticModeEnabled = state.settings.automaticModeEnabled,
@@ -135,23 +149,28 @@ class StandByViewModel(
     fun setClockAccessorySide(value: ClockAccessorySide) = update { setClockAccessorySide(value) }
     fun setNightMode(value: Boolean) = update { setNightMode(value) }
     fun setBurnInProtection(value: Boolean) = update { setBurnInProtection(value) }
+    fun setHomePalette(value: HomePalette) = update { setHomePalette(value) }
+    fun setStandbyAccent(value: ClockColor) = update { setStandbyAccent(value) }
     fun setDayTheme(value: StandByThemeId) = update { setDayTheme(value) }
     fun setNightTheme(value: StandByThemeId) = update { setNightTheme(value) }
     fun setBackgroundStyle(value: BackgroundStyle) = update { setBackgroundStyle(value) }
     fun setTypographyStyle(value: TypographyStyle) = update { setTypographyStyle(value) }
     fun setClockWidgetStyle(value: ClockWidgetStyle) = update { setClockWidgetStyle(value) }
     fun setDateWidgetStyle(value: DateWidgetStyle) = update { setDateWidgetStyle(value) }
-    fun setBatteryWidgetStyle(value: BatteryWidgetStyle) = update { setBatteryWidgetStyle(value) }
     fun setWorldClockZone(value: WorldClockZone) = update { setWorldClockZone(value) }
-    fun setWeatherEnabled(value: Boolean) = update { setWeatherEnabled(value) }
+    fun setStrip(value: com.mrbastim.standbymode.data.settings.StripOptions) = update { setStrip(value) }
     fun setCustomColors(background: Long, primary: Long, secondary: Long, accent: Long) =
         update { setCustomColors(background, primary, secondary, accent) }
     fun setScreenTimeout(value: ScreenTimeout) = update { setScreenTimeout(value) }
-    fun startPreview() { previewMode.value = true }
-    fun stopPreview() { previewMode.value = false }
+    fun startPreview() {
+        previewMode.value = if (uiState.value.isLandscape) ManualStandBySession.LANDSCAPE
+            else ManualStandBySession.WAITING_FOR_LANDSCAPE
+    }
+    fun stopPreview() { previewMode.value = ManualStandBySession.INACTIVE }
     fun dismissStandBy() { automaticModeDismissed.value = true }
     fun toggleWidget(column: WidgetColumn, widget: StandByWidgetType) =
         update { toggleWidget(column, widget) }
+    fun rememberPage(page: StandByPage) = settingsRepository.rememberPage(page)
     fun rememberActiveWidget(column: WidgetColumn, widget: StandByWidgetType) =
         settingsRepository.rememberActiveWidget(column, widget)
     fun moveWidget(column: WidgetColumn, fromIndex: Int, toIndex: Int) =

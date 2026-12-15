@@ -1,5 +1,6 @@
 package com.mrbastim.standbymode.ui.standby
 
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -19,7 +20,6 @@ import com.mrbastim.standbymode.data.settings.ClockAccessory
 import com.mrbastim.standbymode.data.settings.ClockAccessorySide
 import com.mrbastim.standbymode.data.settings.ClockFace
 import com.mrbastim.standbymode.data.settings.BackgroundStyle
-import com.mrbastim.standbymode.data.settings.BatteryWidgetStyle
 import com.mrbastim.standbymode.data.settings.ClockColor
 import com.mrbastim.standbymode.data.settings.ClockWidgetStyle
 import com.mrbastim.standbymode.data.settings.DateWidgetStyle
@@ -34,9 +34,11 @@ import kotlinx.coroutines.delay
 val LocalAmbientMode = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 data class StandByActions(
+    val onStrip: (com.mrbastim.standbymode.data.settings.StripOptions) -> Unit = {},
     val onExitPreview: (() -> Unit)? = null,
     val onToggleWidget: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onMoveWidget: ((WidgetColumn, Int, Int) -> Unit)? = null,
+    val onPageChanged: ((StandByPage) -> Unit)? = null,
     val onActiveWidgetChanged: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
     val onClockFaceChanged: ((ClockFace) -> Unit)? = null,
     val onClockColorChanged: ((ClockColor) -> Unit)? = null,
@@ -52,7 +54,6 @@ data class StandByActions(
     val onCustomColorsChanged: ((Long, Long, Long, Long) -> Unit)? = null,
     val onClockWidgetStyleChanged: ((ClockWidgetStyle) -> Unit)? = null,
     val onDateWidgetStyleChanged: ((DateWidgetStyle) -> Unit)? = null,
-    val onBatteryWidgetStyleChanged: ((BatteryWidgetStyle) -> Unit)? = null,
     val onDismissDream: (() -> Unit)? = null,
     val onExitStandBy: (() -> Unit)? = null,
 )
@@ -99,6 +100,8 @@ fun BurnInContainer(enabled: Boolean, content: @Composable () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .padding(if (enabled) 3.dp else 0.dp)
+            // Apply the small offset directly to keep pixel shifting unobtrusive.
+            // Animating between positions draws attention to the movement.
             .offset { if (enabled) offsets[position] else IntOffset.Zero },
     ) {
         content()

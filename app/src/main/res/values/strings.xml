@@ -57,7 +57,10 @@
     <string name="timeout_five_minutes">Keep awake 5 minutes</string>
     <string name="timeout_never">Never while active</string>
 
-    <string name="preview_standby">Preview StandBy</string>
+    <string name="preview_standby">Start StandBy</string>
+    <string name="settings_clock">Clock and appearance</string>
+    <string name="settings_format">Format and accessories</string>
+    <string name="settings_display">Display</string>
     <string name="section_standby">STANDBY</string>
     <string name="section_appearance">APPEARANCE</string>
     <string name="section_widgets">WIDGETS</string>
@@ -248,4 +251,24 @@
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>
     <string name="calendar_today">Today</string>
+    <string name="settings_colors">Colors</string>
+    <string name="home_colors">Home screen</string>
+    <string name="standby_colors">StandBy mode</string>
+    <string name="home_monochrome">Black and white</string>
+    <string name="studio_theme">Theme</string>
+    <string name="studio_format">Format</string>
+    <string name="studio_strip">Status bar</string>
+    <string name="studio_capsule">Capsule</string>
+    <string name="studio_number">Number</string>
+    <string name="studio_hide">Hide</string>
+    <string name="studio_calendar">Calendar</string>
+    <string name="studio_motion">Motion</string>
+    <string name="studio_minimal">Minimal</string>
+    <string name="studio_smooth">Smooth</string>
+    <string name="studio_off">Off</string>
+    <string name="calendar_weather">Weather below the date</string>
+    <string name="strip_weather">Weather in the status bar</string>
+    <string name="strip_access_hint">Notification access lets StandBy show the playing track and artist.</string>
+    <string name="studio_forecast">Calendar weather</string>
+    <string name="strip_sample">Sample · Clouds — Quiet Shore</string>
 </resources>

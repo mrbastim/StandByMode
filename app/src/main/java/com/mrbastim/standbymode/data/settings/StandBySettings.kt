@@ -1,6 +1,23 @@
 package com.mrbastim.standbymode.data.settings
 
+data class HomePalette(
+    val theme: StandByThemeId = StandByThemeId.CLASSIC,
+    val background: Long = 0xFF000000,
+    val primary: Long = 0xFFFFFFFF,
+    val secondary: Long = 0xFFBDBDBD,
+    val accent: Long = 0xFFFFFFFF,
+)
+
+enum class StandByPage {
+    WIDGETS, CLOCK, CALENDAR;
+
+    companion object {
+        fun fromSavedName(name: String?) = entries.firstOrNull { it.name == name } ?: CLOCK
+    }
+}
+
 data class StandBySettings(
+    val activePage: StandByPage = StandByPage.CLOCK,
     val displayProtection: DisplayProtectionSettings = DisplayProtectionSettings(),
     val automaticModeEnabled: Boolean = true,
     val use24HourClock: Boolean = true,
@@ -25,18 +42,18 @@ data class StandBySettings(
     val customAccent: Long = 0xFFFF9F0A,
     val clockWidgetStyle: ClockWidgetStyle = ClockWidgetStyle.MINIMAL,
     val dateWidgetStyle: DateWidgetStyle = DateWidgetStyle.EDITORIAL,
-    val batteryWidgetStyle: BatteryWidgetStyle = BatteryWidgetStyle.CIRCULAR,
     val worldClockZone: WorldClockZone = WorldClockZone.UTC,
+    val strip: StripOptions = StripOptions(),
     val weatherEnabled: Boolean = false,
+    val homePalette: HomePalette = HomePalette(),
+    val standbyAccent: ClockColor = ClockColor.INHERIT,
     val leftActiveWidget: StandByWidgetType? = null,
     val rightActiveWidget: StandByWidgetType? = null,
     val leftWidgets: List<StandByWidgetType> = listOf(
         StandByWidgetType.CLOCK,
-        StandByWidgetType.BATTERY,
     ),
     val rightWidgets: List<StandByWidgetType> = listOf(
         StandByWidgetType.DATE,
-        StandByWidgetType.CHARGING,
     ),
 )
 
@@ -93,10 +110,6 @@ enum class ClockWidgetStyle(val label: String) {
 
 enum class DateWidgetStyle(val label: String) {
     NUMERIC("Numeric"), EDITORIAL("Editorial"), CALENDAR("Calendar"), MINIMAL("Ultra-minimal")
-}
-
-enum class BatteryWidgetStyle(val label: String) {
-    CIRCULAR("Circular"), HORIZONTAL("Horizontal"), PERCENTAGE("Large percentage"), MINIMAL("Minimal icon")
 }
 
 enum class StandByWidgetType(val label: String) {
@@ -166,3 +179,24 @@ enum class ScreenTimeout(val label: String) {
     FIVE_MINUTES("Keep awake 5 minutes"),
     NEVER("Never while active"),
 }
+
+enum class BatteryDisplay { CAPSULE, NUMBER, HIDDEN }
+enum class WeatherDisplay(val calendar: Boolean, val strip: Boolean) {
+    CALENDAR(true, false), STRIP(false, true), HIDDEN(false, false), BOTH(true, true);
+
+    fun inStrip(page: Int) = strip && !(calendar && page == 2)
+
+    fun withPlacement(calendar: Boolean = this.calendar, strip: Boolean = this.strip) =
+        entries.first { it.calendar == calendar && it.strip == strip }
+}
+enum class Motion { OFF, MINIMAL, SMOOTH }
+
+data class StripOptions(
+    val battery: BatteryDisplay = BatteryDisplay.CAPSULE,
+    val weather: WeatherDisplay = WeatherDisplay.HIDDEN,
+    val music: Boolean = true,
+    val motion: Motion = Motion.SMOOTH,
+)
+
+internal val StandByWidgetType.retired: Boolean
+    get() = this == StandByWidgetType.BATTERY || this == StandByWidgetType.CHARGING

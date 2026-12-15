@@ -18,6 +18,8 @@
 <p align="center">
   <a href="https://github.com/mrbastim/StandByMode/releases/latest/download/standbymode.apk"><strong>⬇ Download APK</strong></a>
   &nbsp;·&nbsp;
+  <a href="https://orionstore.io/#download">Orion Store</a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/mrbastim/StandByMode/releases">All releases</a>
   &nbsp;·&nbsp;
   <a href="#get-started">Get started</a>
@@ -31,29 +33,22 @@ Place your phone horizontally on a stand to see **clocks, music, a calendar, wea
 
 ## Screenshots
 
-English interface, dark themes. Tap an image to view it at full resolution.
+Current development interface, English language, dark themes. These images preview the dev build; the latest stable APK may look different. Tap an image to view it at full resolution.
 
-| Digital clock and timer | Analog clock |
+| Clock page and timer | Calendar page and forecast |
 | --- | --- |
-| ![Digital clock with countdown timer](assets/screenshots/digital-timer.png) | ![Analog clock](assets/screenshots/analog.png) |
-| **Digital Split** | **World Clock** |
-| ![Compact Digital Split clock with Pomodoro](assets/screenshots/digital-split.png) | ![Local time and UTC World Clock](assets/screenshots/world-clock.png) |
-| **Calendar** | **Widgets and stopwatch** |
-| ![Monthly calendar](assets/screenshots/calendar.png) | ![Stopwatch and date widgets](assets/screenshots/widgets-stopwatch.png) |
-| **Night mode and Pomodoro** | |
-| ![Digital Split and Pomodoro in the night palette](assets/screenshots/night-pomodoro.png) | |
-
-<details>
-<summary>AMOLED Protection settings</summary>
-
-<img src="assets/screenshots/protection.png" alt="AMOLED Protection brightness and dimming settings" width="360">
-
-</details>
+| ![Digital clock, timer and shared status bar](assets/screenshots/digital-timer.png) | ![Adaptive month calendar with weather](assets/screenshots/calendar.png) |
+| **StandBy Studio** | **World Clock** |
+| ![Live clock preview and theme controls in StandBy Studio](assets/screenshots/studio.png) | ![Local time and London in World Clock](assets/screenshots/world-clock.png) |
+| **Widget page: clock and weather** | **Night mode and Pomodoro** |
+| ![Clock and weather widgets with shared status bar](assets/screenshots/widgets.png) | ![Digital Split and Pomodoro in the night palette](assets/screenshots/night-pomodoro.png) |
+| **Settings with live preview** | **AMOLED Protection** |
+| <img src="assets/screenshots/settings-home.png" alt="Redesigned settings with live clock preview" width="280"> | <img src="assets/screenshots/protection.png" alt="Brightness and AMOLED Protection settings" width="280"> |
 
 ## 🚀 Get started
 
-1. **Install the app.** Download the APK above and open it on your phone. Android may ask you to allow installation from the chosen source.
-2. **Try it without a charger.** Launch StandByMode and tap **Preview StandBy** to explore the interface and customize its appearance.
+1. **Install the app.** Download the APK above, or find StandByMode in [Orion Store](https://orionstore.io/#download). Android may ask you to allow installation from the chosen source.
+2. **Try it without a charger.** Launch StandByMode and tap **Start StandBy** to explore the interface and customize its appearance.
 3. **Use automatic activation.** Keep the app open, connect a charger, and turn the phone to landscape. With **Automatic activation** enabled, StandBy appears automatically.
 4. **Optionally enable the Android screen saver.** Tap **Open Android screen saver settings** in the app, select **StandByMode**, and configure it to run while charging. Some manufacturers do not expose this option.
 
@@ -61,11 +56,13 @@ English interface, dark themes. Tap an image to view it at full resolution.
 
 ## ✨ Features
 
-- **Four pages:** two independently scrollable widget columns, a full-screen clock, a calendar, and battery information.
+- **Three pages:** two independently scrollable widget columns, a full-screen clock, and an adaptive calendar with weather.
 - **Five clock faces:** Digital, Digital Split, Analog, Solar / Orbit, and World Clock with a selectable second city.
-- **Useful widgets:** clock, date, battery, charging, world clock, next alarm, weather, music playback controls, countdown timer, Pomodoro, and stopwatch.
+- **Useful widgets:** clock, date, world clock, next alarm, weather, music playback controls, countdown timer, Pomodoro, and stopwatch.
 - **Remembered widgets:** each column restores its last selected card; add and reorder all unique widget types independently.
 - **Clock tools:** choose an alarm, timer, Pomodoro, stopwatch or None next to the full-screen clock; place the tool on either side.
+- **Shared status bar:** battery, weather and music, with configurable visibility and motion.
+- **StandBy Studio:** customize themes, clock faces, time format and the status bar with a live preview.
 - **Personalization:** preset themes, independent day and night palettes, custom colors, clock styles, and backgrounds.
 - **AMOLED protection:** idle dimming, optional light-sensor adaptation, and subtle periodic pixel shifting.
 
@@ -73,13 +70,13 @@ English interface, dark themes. Tap an image to view it at full resolution.
 
 | Gesture | Action |
 | --- | --- |
-| Swipe left or right | Switch between the four pages |
+| Swipe left or right | Switch between the three pages |
 | Swipe up or down inside a widget column | Switch widgets in that column |
 | Long-press a widget column | Edit its widgets |
 | Long-press the full-screen clock | Customize the clock and theme |
 | Touch the Android screen saver | Reveal the **Exit** control briefly |
 
-Use the **×** button to leave **Preview**. Regular StandBy mode also provides a way back to the app's settings. To close the Android screen saver, use its **Exit** control; Android decides which screen appears afterward.
+Use **Exit** to return to the app's settings. To close the Android screen saver, use its **Exit** control; Android decides which screen appears afterward.
 
 ## ⏱ Clock tools and alarms
 
@@ -115,7 +112,7 @@ Make sure the app is open, Automatic activation is enabled, Android reports the 
 <details>
 <summary><strong>Can I use it without charging?</strong></summary>
 
-Yes, in Preview. Automatic activation in normal mode requires charging.
+Yes. Tap **Start StandBy**. Automatic activation requires charging.
 
 </details>
 

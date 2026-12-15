@@ -34,6 +34,7 @@ data class StandByThemeTokens(
     val separator: Color,
     val icon: Color,
     val isLight: Boolean = false,
+    val accentOverride: Color? = null,
 )
 
 data class StandByTypography(
@@ -107,11 +108,14 @@ fun resolveStandByTheme(
             Color(settings.customAccent),
         )
     }
-    return if (settings.clockColor.argb != 0L) {
-        base.copy(clockPrimary = Color(settings.clockColor.argb))
-    } else {
-        base
-    }
+    val accent = settings.standbyAccent.argb.takeIf { it != 0L }?.let { Color(it) }
+    return base.copy(
+        clockPrimary = if (settings.clockColor.argb != 0L) Color(settings.clockColor.argb) else base.clockPrimary,
+        accent = accent ?: base.accent,
+        accentOverride = accent,
+        analogSecondHand = accent ?: base.analogSecondHand,
+        icon = accent ?: base.icon,
+    )
 }
 
 private fun classicTokens() = StandByThemeTokens(
@@ -170,7 +174,20 @@ fun StandByThemeProvider(
     content: @Composable () -> Unit,
 ) {
     val tokens = resolveStandByTheme(settings, dayThemeOverride, nightThemeOverride)
-    CompositionLocalProvider(LocalStandByTheme provides tokens) {
+    val duration = motionMs(settings)
+    @Composable
+    fun transition(color: Color) = androidx.compose.animation.animateColorAsState(
+        color, androidx.compose.animation.core.tween(duration), label = "StandBy palette",
+    ).value
+    val palette = tokens.copy(
+        background = transition(tokens.background),
+        primary = transition(tokens.primary),
+        secondary = transition(tokens.secondary),
+        accent = transition(tokens.accent),
+        clockPrimary = transition(tokens.clockPrimary),
+        clockSecondary = transition(tokens.clockSecondary),
+    )
+    CompositionLocalProvider(LocalStandByTheme provides palette) {
         content()
     }
 }

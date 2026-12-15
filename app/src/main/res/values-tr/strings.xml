@@ -55,7 +55,10 @@
     <string name="timeout_one_minute">1 dakika açık tut</string>
     <string name="timeout_five_minutes">5 dakika açık tut</string>
     <string name="timeout_never">Etkin durumdayken kapanmasın</string>
-    <string name="preview_standby">StandBy’ı önizle</string>
+    <string name="preview_standby">StandBy’ı başlat</string>
+    <string name="settings_clock">Saat ve görünüm</string>
+    <string name="settings_format">Biçim ve aksesuarlar</string>
+    <string name="settings_display">Ekran</string>
     <string name="section_standby">STANDBY</string>
     <string name="section_appearance">GÖRÜNÜM</string>
     <string name="section_widgets">ARAÇLAR</string>
@@ -246,4 +249,24 @@
     <string name="calendar_previous_month">Önceki ay</string>
     <string name="calendar_next_month">Sonraki ay</string>
     <string name="calendar_today">Bugün</string>
+    <string name="settings_colors">Renkler</string>
+    <string name="home_colors">Ana ekran</string>
+    <string name="standby_colors">StandBy modu</string>
+    <string name="home_monochrome">Siyah beyaz</string>
+    <string name="studio_theme">Tema</string>
+    <string name="studio_format">Biçim</string>
+    <string name="studio_strip">Durum çubuğu</string>
+    <string name="studio_capsule">Kapsül</string>
+    <string name="studio_number">Sayı</string>
+    <string name="studio_hide">Gizle</string>
+    <string name="studio_calendar">Takvim</string>
+    <string name="studio_motion">Animasyon</string>
+    <string name="studio_minimal">Minimal</string>
+    <string name="studio_smooth">Akıcı</string>
+    <string name="studio_off">Kapalı</string>
+    <string name="calendar_weather">Takvimde tarihin altında hava durumu</string>
+    <string name="strip_weather">Durum çubuğunda hava durumu</string>
+    <string name="strip_access_hint">Şarkı adını ve sanatçıyı göstermek için bildirim erişimi gerekir.</string>
+    <string name="studio_forecast">Takvimde hava durumu</string>
+    <string name="strip_sample">Örnek · Bulutlar — Sessiz Kıyı</string>
 </resources>

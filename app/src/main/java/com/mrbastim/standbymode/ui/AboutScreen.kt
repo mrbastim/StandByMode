@@ -58,12 +58,10 @@ internal fun AboutScreen(onBack: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background) {
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
-                .verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AboutAction(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.about_back))
-            }
+            SettingsBackButton(onBack)
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -75,24 +73,32 @@ internal fun AboutScreen(onBack: () -> Unit) {
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text(stringResource(R.string.about_project), style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.semantics { heading() })
-            AboutAction(onClick = { openLink("https://github.com/mrbastim/StandByMode") }) {
-                Text(stringResource(R.string.about_github))
+            AboutHeading(R.string.about_project)
+            SettingsCard {
+                AboutAction(onClick = { openLink("https://github.com/mrbastim/StandByMode") }) {
+                    Text(stringResource(R.string.about_github))
+                }
+                AboutAction(onClick = { openLink("https://github.com/mrbastim/StandByMode/issues") }) {
+                    Text(stringResource(R.string.about_issues))
+                }
             }
-            AboutAction(onClick = { openLink("https://github.com/mrbastim/StandByMode/issues") }) {
-                Text(stringResource(R.string.about_issues))
+            AboutHeading(R.string.about_authors_heading)
+            SettingsCard {
+                Text(
+                    stringResource(R.string.about_authors),
+                    Modifier.padding(top = 14.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                AboutAction(onClick = { openLink("https://github.com/emretenoz/StandBy-Android") }) {
+                    Text(stringResource(R.string.about_original))
+                }
             }
-            Text(stringResource(R.string.about_authors_heading), style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 8.dp).semantics { heading() })
-            Text(stringResource(R.string.about_authors), style = MaterialTheme.typography.bodyMedium)
-            AboutAction(onClick = { openLink("https://github.com/emretenoz/StandBy-Android") }) {
-                Text(stringResource(R.string.about_original))
+            AboutHeading(R.string.about_licenses)
+            SettingsCard {
+                AboutAction(onClick = { document = "MIT.txt" }) { Text(stringResource(R.string.about_mit)) }
+                AboutAction(onClick = { document = "THIRD_PARTY.txt" }) { Text(stringResource(R.string.about_third_party)) }
             }
-            Text(stringResource(R.string.about_licenses), style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(top = 16.dp).semantics { heading() })
-            AboutAction(onClick = { document = "MIT.txt" }) { Text(stringResource(R.string.about_mit)) }
-            AboutAction(onClick = { document = "THIRD_PARTY.txt" }) { Text(stringResource(R.string.about_third_party)) }
         }
     }
     document?.let { filename ->
@@ -120,6 +126,16 @@ internal fun AboutScreen(onBack: () -> Unit) {
 }
 
 @Composable
+private fun AboutHeading(title: Int) {
+    Text(
+        stringResource(title),
+        modifier = Modifier.semantics { heading() },
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
 private fun AboutAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -128,7 +144,7 @@ private fun AboutAction(
     Column(
         modifier.fillMaxWidth()
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.Center,
     ) {
