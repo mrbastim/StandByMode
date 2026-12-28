@@ -1,5 +1,8 @@
 package com.mrbastim.standbymode.ui.standby
 
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.mrbastim.standbymode.data.settings.StandByWidgetType
 import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -118,6 +121,7 @@ private fun StandByDisplayContent(
     weather: WeatherState,
     actions: StandByActions,
 ) {
+    val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(
         initialPage = settings.activePage.ordinal,
         pageCount = { StandByPage.entries.size },
@@ -170,6 +174,17 @@ private fun StandByDisplayContent(
             Column {
                 StatusStrip(
                     settings, charging, weather, pagerState.currentPage,
+                    onTrackClick = {
+                        val column = settings.musicColumn(StandByPage.entries[pagerState.currentPage])
+                        if (column != null) {
+                            actions.onActiveWidgetChanged?.invoke(column, StandByWidgetType.MUSIC)
+                        } else {
+                            scope.launch {
+                                if (duration == 0) pagerState.scrollToPage(StandByPage.MUSIC.ordinal)
+                                else pagerState.animateScrollToPage(StandByPage.MUSIC.ordinal, animationSpec = tween(duration))
+                            }
+                        }
+                    },
                     exitWidth = with(LocalDensity.current) { exitWidth.toDp() },
                 )
                 HorizontalPager(
@@ -182,6 +197,7 @@ private fun StandByDisplayContent(
                             editingStack = it
                         }
                         StandByPage.CLOCK -> FullClockPage(settings, nextAlarm) { editingClock = true }
+                        StandByPage.MUSIC -> CompactMusicWidget(fullScreen = true)
                         StandByPage.CALENDAR -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
                     }
                 }
@@ -324,4 +340,11 @@ private fun StandByDisplayPreview() {
             isDay = true,
         ),
     )
+}
+
+internal fun StandBySettings.musicColumn(page: StandByPage): WidgetColumn? = when {
+    page != StandByPage.WIDGETS -> null
+    StandByWidgetType.MUSIC in rightWidgets -> WidgetColumn.RIGHT
+    StandByWidgetType.MUSIC in leftWidgets -> WidgetColumn.LEFT
+    else -> null
 }
