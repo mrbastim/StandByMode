@@ -6,6 +6,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocalTimerTest {
+    @Test fun customIntervalsRespectCurrentPhaseAndReset() {
+        val mode = TimerMode.POMODORO
+        val work = TimerSession.initial(mode).configurePomodoro(40, 8).primaryAction(mode, 0)
+        val changed = work.configurePomodoro(focus = 30)
+        assertEquals(40 * 60000L, changed.durationMillis)
+        val rest = changed.primaryAction(mode, 40 * 60000L)
+        assertEquals(8 * 60000L, rest.durationMillis)
+        assertEquals(30 * 60000L, rest.primaryAction(mode, 48 * 60000L).durationMillis)
+        assertEquals(30 * 60000L, rest.reset(mode).durationMillis)
+    }
+
     @Test fun countdownContinuesOutsideUiAndStopsAtZero() {
         val mode = TimerMode.TIMER
         val running = TimerSession.initial(mode).primaryAction(mode, 1_000L)
