@@ -17,6 +17,8 @@ internal data class TimerSession(
     val accumulatedMillis: Long = 0L,
     val startedAtMillis: Long = -1L,
     val breakPhase: Boolean = false,
+    val focusMinutes: Int = 25,
+    val breakMinutes: Int = 5,
 ) {
     fun elapsed(now: Long): Long =
         (accumulatedMillis + if (startedAtMillis >= 0L) (now - startedAtMillis).coerceAtLeast(0L) else 0L)
@@ -33,8 +35,9 @@ internal data class TimerSession(
     fun primaryAction(mode: TimerMode, now: Long): TimerSession = when {
         finished(mode, now) && mode == TimerMode.POMODORO -> {
             val nextBreak = !breakPhase
-            TimerSession(
-                durationMillis = if (nextBreak) 5L * MINUTE else 25L * MINUTE,
+            copy(
+                accumulatedMillis = 0L,
+                durationMillis = (if (nextBreak) breakMinutes else focusMinutes) * MINUTE,
                 startedAtMillis = now,
                 breakPhase = nextBreak,
             )
@@ -45,7 +48,18 @@ internal data class TimerSession(
     }
 
     fun reset(mode: TimerMode): TimerSession =
-        if (mode == TimerMode.POMODORO) initial(mode) else copy(accumulatedMillis = 0L, startedAtMillis = -1L)
+        if (mode == TimerMode.POMODORO) resetPomodoro() else copy(accumulatedMillis = 0L, startedAtMillis = -1L)
+
+    private fun resetPomodoro() = copy(
+        durationMillis = focusMinutes * MINUTE, accumulatedMillis = 0L,
+        startedAtMillis = -1L, breakPhase = false,
+    )
+
+    fun configurePomodoro(focus: Int = focusMinutes, rest: Int = breakMinutes): TimerSession {
+        val updated = copy(focusMinutes = focus.coerceIn(1, 120), breakMinutes = rest.coerceIn(1, 60))
+        return if (!breakPhase && startedAtMillis < 0 && accumulatedMillis == 0L) updated.resetPomodoro()
+        else updated
+    }
 
     fun adjustTimer(minutes: Int): TimerSession =
         if (startedAtMillis >= 0L || accumulatedMillis != 0L) this
@@ -71,7 +85,9 @@ internal class LocalTimerStore internal constructor(
     private val nowMillis: () -> Long,
 ) {
     private val sessions = MutableStateFlow(TimerMode.entries.associateWith { mode ->
-        val initial = TimerSession.initial(mode)
+        val initial = if (mode == TimerMode.POMODORO) TimerSession.initial(mode).configurePomodoro(
+            prefs.getInt("focus_minutes", 25), prefs.getInt("break_minutes", 5),
+        ) else TimerSession.initial(mode)
         val prefix = mode.name
         val duration = when (mode) {
             TimerMode.TIMER -> prefs.getLong("${prefix}_duration", initial.durationMillis).coerceIn(MINUTE, 180L * MINUTE)
@@ -85,8 +101,11 @@ internal class LocalTimerStore internal constructor(
         if (!sameBoot || startedAt > now) initial.copy(durationMillis = duration)
         else {
             val isBreak = mode == TimerMode.POMODORO && prefs.getBoolean("${prefix}_break", false)
-            TimerSession(
-                durationMillis = if (isBreak) 5L * MINUTE else duration,
+            initial.copy(
+                durationMillis = if (mode == TimerMode.POMODORO) {
+                    prefs.getLong("${prefix}_duration", if (isBreak) initial.breakMinutes * MINUTE else duration)
+                        .coerceIn(MINUTE, 120L * MINUTE)
+                } else duration,
                 accumulatedMillis = prefs.getLong("${prefix}_elapsed", 0L).coerceAtLeast(0L),
                 startedAtMillis = startedAt,
                 breakPhase = isBreak,
@@ -109,6 +128,9 @@ internal class LocalTimerStore internal constructor(
 
     private fun persist(values: Map<TimerMode, TimerSession>) {
         val edit = prefs.edit().putInt("boot_count", bootCount)
+        values.getValue(TimerMode.POMODORO).let {
+            edit.putInt("focus_minutes", it.focusMinutes).putInt("break_minutes", it.breakMinutes)
+        }
         values.forEach { (mode, value) ->
             val prefix = mode.name
             edit.putLong("${prefix}_duration", value.durationMillis)

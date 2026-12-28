@@ -81,7 +81,18 @@ fun StandByRoot(
         label = "standby-mode",
     ) { active ->
         if (active) {
-            StandByDisplay(state.settings, state.charging, state.nextAlarm, state.weather, actions, ambient, automaticNightMode)
+            if (androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+                android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            ) {
+                StandByDisplay(state.settings, state.charging, state.nextAlarm, state.weather, actions, ambient, automaticNightMode)
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.rotate_to_landscape))
+                    (actions.onExitPreview ?: actions.onExitStandBy)?.let {
+                        StandByExitButton(it, Modifier.align(Alignment.TopEnd))
+                    }
+                }
+            }
         } else {
             settingsContent()
         }
