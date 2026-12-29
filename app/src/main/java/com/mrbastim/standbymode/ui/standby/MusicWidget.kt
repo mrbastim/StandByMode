@@ -169,13 +169,13 @@ private fun MusicWidgetContent(
         }
         if (fullScreen) {
             Row(
-                Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(32.dp, Alignment.CenterHorizontally),
+                Modifier.fillMaxSize().padding(horizontal = maxWidth * 0.05f),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 artworkBlock()
                 Column(
-                    Modifier.weight(1f, fill = false),
+                    Modifier.weight(1f),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) { controls() }
