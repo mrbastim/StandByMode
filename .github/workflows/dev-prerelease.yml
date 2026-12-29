@@ -26,27 +26,21 @@ jobs:
       - name: Run unit tests (retry transient Robolectric downloads)
         run: python3 .github/scripts/retry_robolectric_tests.py
 
-      - name: Compute preview version from the latest stable release
+      - name: Read dev version from the checked-out commit
         id: preview
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]
-          name="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))-dev"
-          code=$(gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/$GITHUB_REPOSITORY/contents/gradle.properties?ref=$tag" |
-            sed -n 's/^standbyVersionCode=//p')
-          [[ "$code" =~ ^[0-9]+$ ]]
-          echo "code=$((code + 1))" >> "$GITHUB_OUTPUT"
-          echo "name=$name" >> "$GITHUB_OUTPUT"
+          name=$(sed -n 's/^standbyVersionName=//p' gradle.properties)
+          code=$(sed -n 's/^standbyVersionCode=//p' gradle.properties)
+          [[ "$name" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$code" =~ ^[1-9][0-9]*$ ]] || {
+            echo "::error file=gradle.properties::Expected standbyVersionName=X.Y.Z and a positive standbyVersionCode"
+            exit 1
+          }
+          echo "Building $name-dev ($code)"
+          echo "name=$name-dev" >> "$GITHUB_OUTPUT"
 
       - name: Lint and assemble without release secrets
-        run: |
-          ./gradlew --no-daemon lintDebug assembleDebug assembleRelease \
-            -PstandbyVersionCode=${{ steps.preview.outputs.code }} \
-            -PstandbyVersionName=${{ steps.preview.outputs.name }}
+        run: ./gradlew --no-daemon lintDebug assembleDebug assembleRelease -PstandbyVersionName=${{ steps.preview.outputs.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-release

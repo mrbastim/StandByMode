@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -32,27 +33,23 @@ jobs:
       - name: Run unit tests (retry transient Robolectric downloads)
         run: python3 .github/scripts/retry_robolectric_tests.py
 
-      - name: Compute PR version code
-        if: github.event_name == 'pull_request'
-        id: pr-version
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check for a version update
+        if: github.event_name == 'pull_request' && github.base_ref == 'dev'
         run: |
           set -euo pipefail
-          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
-          code=$(gh api -H 'Accept: application/vnd.github.raw+json' \
-            "repos/$GITHUB_REPOSITORY/contents/gradle.properties?ref=$tag" |
-            sed -n 's/^standbyVersionCode=//p')
-          [[ "$code" =~ ^[0-9]+$ ]]
-          echo "code=$((code + 1))" >> "$GITHUB_OUTPUT"
+          if git diff --quiet HEAD^1 HEAD -- app/src/main app/build.gradle.kts; then
+            exit 0
+          fi
+          for key in standbyVersionName standbyVersionCode; do
+            previous=$(git show HEAD^1:gradle.properties | sed -n "s/^$key=//p")
+            current=$(sed -n "s/^$key=//p" gradle.properties)
+            if [[ "$current" == "$previous" ]]; then
+              echo "::warning file=gradle.properties::$key is unchanged. Check whether this change needs a new version."
+            fi
+          done
 
       - name: Lint and assemble
-        if: github.event_name != 'pull_request'
         run: ./gradlew lintDebug assembleDebug assembleRelease
-
-      - name: Lint and assemble PR
-        if: github.event_name == 'pull_request'
-        run: ./gradlew lintDebug assembleDebug assembleRelease -PstandbyVersionCode=${{ steps.pr-version.outputs.code }}
 
       - name: Upload installable PR APK
         if: github.event_name == 'pull_request'
