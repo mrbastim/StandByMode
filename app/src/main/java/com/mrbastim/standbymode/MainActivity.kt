@@ -148,6 +148,11 @@ class MainActivity : ComponentActivity() {
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
         LaunchedEffect(active, lightBackground) {
+            requestedOrientation = if (active) {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            } else {
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
             insetsController.isAppearanceLightStatusBars = !active && lightBackground
             insetsController.isAppearanceLightNavigationBars = !active && lightBackground
             setShowWhenLocked(active)
