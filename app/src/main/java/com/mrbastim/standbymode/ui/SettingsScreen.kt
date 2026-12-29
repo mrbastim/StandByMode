@@ -803,6 +803,7 @@ private fun <T> ChoiceSetting(
             .fillMaxWidth()
             .clickable(enabled = enabled) { expanded = true }
             .heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         if (description == null) {
             SettingLabel(title, value)
@@ -829,7 +830,10 @@ private fun ClockAccessorySetting(
     val context = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.clock_accessory)
-    Column(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 56.dp).padding(vertical = 12.dp)) {
+    Column(
+        Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         SettingLabel(title, context.localizedLabel(selected))
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
@@ -876,6 +880,7 @@ private fun CityPickerSetting(
             .fillMaxWidth()
             .clickable { dialogOpen = true }
             .heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(title, fontSize = 16.sp)
         Text(

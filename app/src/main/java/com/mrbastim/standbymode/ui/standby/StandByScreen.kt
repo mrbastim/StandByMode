@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
@@ -133,6 +135,7 @@ private fun StandByDisplayContent(
     actions: StandByActions,
 ) {
     val scope = rememberCoroutineScope()
+    val musicRequests = remember { MutableSharedFlow<WidgetColumn>(extraBufferCapacity = 1) }
     val pagerState = rememberPagerState(
         initialPage = settings.activePage.ordinal,
         pageCount = { StandByPage.entries.size },
@@ -188,11 +191,10 @@ private fun StandByDisplayContent(
                     onTrackClick = {
                         val column = settings.musicColumn(StandByPage.entries[pagerState.currentPage])
                         if (column != null) {
-                            actions.onActiveWidgetChanged?.invoke(column, StandByWidgetType.MUSIC)
+                            musicRequests.tryEmit(column)
                         } else {
                             scope.launch {
-                                if (duration == 0) pagerState.scrollToPage(StandByPage.MUSIC.ordinal)
-                                else pagerState.animateScrollToPage(StandByPage.MUSIC.ordinal, animationSpec = tween(duration))
+                                pagerState.openMusic(StandByPage.MUSIC.ordinal, duration)
                             }
                         }
                     },
@@ -204,7 +206,9 @@ private fun StandByDisplayContent(
                     userScrollEnabled = editingStack == null && !editingClock,
                 ) { page ->
                     when (StandByPage.entries[page]) {
-                        StandByPage.WIDGETS -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                        StandByPage.WIDGETS -> DualWidgetPage(
+                            settings, nextAlarm, weather, actions.onActiveWidgetChanged, musicRequests,
+                        ) {
                             editingStack = it
                         }
                         StandByPage.CLOCK -> FullClockPage(settings, nextAlarm) { editingClock = true }
@@ -351,6 +355,12 @@ private fun StandByDisplayPreview() {
             isDay = true,
         ),
     )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+internal suspend fun PagerState.openMusic(index: Int, duration: Int) {
+    if (duration == 0) scrollToPage(index)
+    else animateScrollToPage(index, animationSpec = tween(duration))
 }
 
 internal fun StandBySettings.musicColumn(page: StandByPage): WidgetColumn? = when {
