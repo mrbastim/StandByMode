@@ -9,6 +9,11 @@ one prerelease tagged `dev`, with `--prerelease --latest=false`, replacing
 its ID and download URL. The lightweight tag moves to the exact tested commit.
 The title/notes identify that commit and its CI run; stable Latest is preserved.
 
+The dev APK uses the checked-out commit's `standbyVersionName` with a `-dev` suffix
+and its exact `standbyVersionCode`. Update both in `gradle.properties` for a new version.
+PR builds use both values as written. PRs to `dev` that change app sources or the app
+build script trigger a warning for each unchanged version field.
+
 Builds run independently. Publication is serialized; it checks the current dev head
 before signing and again before publication, skipping superseded commits. Pending
 publication jobs may be coalesced by GitHub concurrency; there is only one dev channel.
