@@ -9,7 +9,7 @@ data class HomePalette(
 )
 
 enum class StandByPage {
-    WIDGETS, CLOCK, CALENDAR;
+    WIDGETS, CLOCK, CALENDAR, MUSIC;
 
     companion object {
         fun fromSavedName(name: String?) = entries.firstOrNull { it.name == name } ?: CLOCK

@@ -511,6 +511,7 @@ internal fun ClockPreview(state: StandByUiState, studio: Boolean = false, previe
                         when (page) {
                             StandByPage.WIDGETS -> DualWidgetPage(state.settings, state.nextAlarm, state.weather) {}
                             StandByPage.CLOCK -> FullClockPage(state.settings, state.nextAlarm) {}
+                            StandByPage.MUSIC -> com.mrbastim.standbymode.ui.standby.CompactMusicWidget(fullScreen = true)
                             StandByPage.CALENDAR -> CalendarPage(state.weather, state.settings, state.nextAlarm)
                         }
                     }

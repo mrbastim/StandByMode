@@ -1,5 +1,7 @@
 package com.mrbastim.standbymode.ui.standby
 
+import androidx.compose.foundation.clickable
+import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -60,6 +62,7 @@ internal fun StatusStrip(
     page: Int,
     previewTrack: Boolean = false,
     exitWidth: Dp = 0.dp,
+    onTrackClick: (() -> Unit)? = null,
 ) {
     val theme = LocalStandByTheme.current
     val options = settings.strip
@@ -90,7 +93,7 @@ internal fun StatusStrip(
                         letterSpacing = if (capsule) (-0.5).sp else 0.sp, maxLines = 1)
                 }
             }
-            val showTime = page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
+            val showTime = page == StandByPage.MUSIC.ordinal || page == 2 || page == 0 && !settings.showsWidget(page, StandByWidgetType.CLOCK)
             val report = if (options.weather.inStrip(page) && !settings.showsWidget(page, StandByWidgetType.WEATHER)) {
                 weather.temperatureCelsius?.let { weatherGlyph(weather.kind, weather.isDay) + " " + it.roundToInt() + "°" }
             } else null
@@ -112,14 +115,17 @@ internal fun StatusStrip(
                 TimeAndWeather(showTime, report, settings.use24HourClock, duration)
             }
             Spacer(Modifier.weight(1f))
-            val track = if (options.music && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
+            val track = if (options.music && page != StandByPage.MUSIC.ordinal && !settings.showsWidget(page, StandByWidgetType.MUSIC) && !LocalInspectionMode.current) {
                 val context = LocalContext.current
                 val repository = remember(context) { MusicRepository(context) }
                 val music by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
                 music.stripTrack(if (previewTrack) stringResource(R.string.strip_sample) else "")
             } else ""
             StripText(track, duration, Alignment.CenterEnd, "Track",
-                Modifier.widthIn(max = trackMaxWidth))
+                Modifier.widthIn(max = trackMaxWidth).then(
+                    if (track.isNotBlank() && onTrackClick != null) Modifier.clickable(onClick = onTrackClick)
+                    else Modifier
+                ))
         }
     }
 }
