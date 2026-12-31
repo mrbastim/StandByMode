@@ -1,5 +1,8 @@
 package com.mrbastim.standbymode.ui.standby
 
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.mrbastim.standbymode.data.settings.StandByWidgetType
 import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -23,6 +26,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import kotlinx.coroutines.flow.MutableSharedFlow
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ButtonDefaults
@@ -78,7 +83,18 @@ fun StandByRoot(
         label = "standby-mode",
     ) { active ->
         if (active) {
-            StandByDisplay(state.settings, state.charging, state.nextAlarm, state.weather, actions, ambient, automaticNightMode)
+            if (androidx.compose.ui.platform.LocalConfiguration.current.orientation ==
+                android.content.res.Configuration.ORIENTATION_LANDSCAPE
+            ) {
+                StandByDisplay(state.settings, state.charging, state.nextAlarm, state.weather, actions, ambient, automaticNightMode)
+            } else {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(stringResource(R.string.rotate_to_landscape))
+                    (actions.onExitPreview ?: actions.onExitStandBy)?.let {
+                        StandByExitButton(it, Modifier.align(Alignment.TopEnd))
+                    }
+                }
+            }
         } else {
             settingsContent()
         }
@@ -118,6 +134,8 @@ private fun StandByDisplayContent(
     weather: WeatherState,
     actions: StandByActions,
 ) {
+    val scope = rememberCoroutineScope()
+    val musicRequests = remember { MutableSharedFlow<WidgetColumn>(extraBufferCapacity = 1) }
     val pagerState = rememberPagerState(
         initialPage = settings.activePage.ordinal,
         pageCount = { StandByPage.entries.size },
@@ -170,6 +188,16 @@ private fun StandByDisplayContent(
             Column {
                 StatusStrip(
                     settings, charging, weather, pagerState.currentPage,
+                    onTrackClick = {
+                        val column = settings.musicColumn(StandByPage.entries[pagerState.currentPage])
+                        if (column != null) {
+                            musicRequests.tryEmit(column)
+                        } else {
+                            scope.launch {
+                                pagerState.openMusic(StandByPage.MUSIC.ordinal, duration)
+                            }
+                        }
+                    },
                     exitWidth = with(LocalDensity.current) { exitWidth.toDp() },
                 )
                 HorizontalPager(
@@ -178,10 +206,13 @@ private fun StandByDisplayContent(
                     userScrollEnabled = editingStack == null && !editingClock,
                 ) { page ->
                     when (StandByPage.entries[page]) {
-                        StandByPage.WIDGETS -> DualWidgetPage(settings, nextAlarm, weather, actions.onActiveWidgetChanged) {
+                        StandByPage.WIDGETS -> DualWidgetPage(
+                            settings, nextAlarm, weather, actions.onActiveWidgetChanged, musicRequests,
+                        ) {
                             editingStack = it
                         }
                         StandByPage.CLOCK -> FullClockPage(settings, nextAlarm) { editingClock = true }
+                        StandByPage.MUSIC -> CompactMusicWidget(fullScreen = true)
                         StandByPage.CALENDAR -> CalendarPage(settings = settings, nextAlarm = nextAlarm, weather = weather)
                     }
                 }
@@ -324,4 +355,17 @@ private fun StandByDisplayPreview() {
             isDay = true,
         ),
     )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+internal suspend fun PagerState.openMusic(index: Int, duration: Int) {
+    if (duration == 0) scrollToPage(index)
+    else animateScrollToPage(index, animationSpec = tween(duration))
+}
+
+internal fun StandBySettings.musicColumn(page: StandByPage): WidgetColumn? = when {
+    page != StandByPage.WIDGETS -> null
+    StandByWidgetType.MUSIC in rightWidgets -> WidgetColumn.RIGHT
+    StandByWidgetType.MUSIC in leftWidgets -> WidgetColumn.LEFT
+    else -> null
 }

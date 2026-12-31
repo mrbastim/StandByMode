@@ -1,5 +1,8 @@
 package com.mrbastim.standbymode.ui
 
+import androidx.compose.runtime.collectAsState
+import com.mrbastim.standbymode.ui.standby.LocalTimerStore
+import com.mrbastim.standbymode.ui.standby.TimerMode
 import com.mrbastim.standbymode.data.settings.StandByPage
 import androidx.activity.compose.BackHandler
 import com.mrbastim.standbymode.data.settings.HomePalette
@@ -282,6 +285,20 @@ fun SettingsScreen(
                                 ChoiceSetting(stringResource(R.string.date_widget_style), context.localizedLabel(state.settings.dateWidgetStyle),
                                     choices = DateWidgetStyle.entries, label = context::localizedLabel, onSelected = onDateWidgetStyleChanged)
                             }
+                            SettingsSection(stringResource(R.string.widget_pomodoro))
+                            SettingsCard {
+                                val timers = remember(context) { LocalTimerStore.get(context) }
+                                val sessions by timers.state.collectAsState()
+                                val mode = TimerMode.POMODORO
+                                val session = sessions.getValue(mode)
+                                val minutes = { n: Int -> context.getString(R.string.protection_minutes, n) }
+                                ChoiceSetting(stringResource(R.string.pomodoro_focus), minutes(session.focusMinutes),
+                                    choices = (1..120).toList(), label = minutes,
+                                    onSelected = { n -> timers.update(mode) { old, _ -> old.configurePomodoro(focus = n) } })
+                                ChoiceSetting(stringResource(R.string.pomodoro_break), minutes(session.breakMinutes),
+                                    choices = (1..60).toList(), label = minutes,
+                                    onSelected = { n -> timers.update(mode) { old, _ -> old.configurePomodoro(rest = n) } })
+                            }
                             SettingsCard {
                                 CityPickerSetting(
                                     selected = state.settings.worldClockZone,
@@ -494,6 +511,7 @@ internal fun ClockPreview(state: StandByUiState, studio: Boolean = false, previe
                         when (page) {
                             StandByPage.WIDGETS -> DualWidgetPage(state.settings, state.nextAlarm, state.weather) {}
                             StandByPage.CLOCK -> FullClockPage(state.settings, state.nextAlarm) {}
+                            StandByPage.MUSIC -> com.mrbastim.standbymode.ui.standby.CompactMusicWidget(fullScreen = true)
                             StandByPage.CALENDAR -> CalendarPage(state.weather, state.settings, state.nextAlarm)
                         }
                     }
@@ -785,6 +803,7 @@ private fun <T> ChoiceSetting(
             .fillMaxWidth()
             .clickable(enabled = enabled) { expanded = true }
             .heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         if (description == null) {
             SettingLabel(title, value)
@@ -811,7 +830,10 @@ private fun ClockAccessorySetting(
     val context = LocalContext.current
     var open by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.clock_accessory)
-    Column(Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 56.dp).padding(vertical = 12.dp)) {
+    Column(
+        Modifier.fillMaxWidth().clickable { open = true }.heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
         SettingLabel(title, context.localizedLabel(selected))
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
@@ -858,6 +880,7 @@ private fun CityPickerSetting(
             .fillMaxWidth()
             .clickable { dialogOpen = true }
             .heightIn(min = 56.dp).padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(title, fontSize = 16.sp)
         Text(

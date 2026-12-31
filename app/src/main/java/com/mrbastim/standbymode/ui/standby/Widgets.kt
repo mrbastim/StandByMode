@@ -59,6 +59,8 @@ import com.mrbastim.standbymode.ui.localizedLabel
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -69,6 +71,7 @@ fun DualWidgetPage(
     nextAlarm: NextAlarmState,
     weather: WeatherState,
     onActiveWidgetChanged: ((WidgetColumn, StandByWidgetType) -> Unit)? = null,
+    musicRequests: Flow<WidgetColumn>? = null,
     onEditRequest: (WidgetColumn) -> Unit,
 ) {
     Row(
@@ -79,6 +82,7 @@ fun DualWidgetPage(
         WidgetStack(
             column = WidgetColumn.LEFT,
             widgets = visibleWidgets(settings.leftWidgets, settings.showNextAlarm),
+            musicRequests = musicRequests,
             selectedWidget = settings.leftActiveWidget,
             onActiveWidgetChanged = onActiveWidgetChanged,
             settings = settings,
@@ -90,6 +94,7 @@ fun DualWidgetPage(
         WidgetStack(
             column = WidgetColumn.RIGHT,
             widgets = visibleWidgets(settings.rightWidgets, settings.showNextAlarm),
+            musicRequests = musicRequests,
             selectedWidget = settings.rightActiveWidget,
             onActiveWidgetChanged = onActiveWidgetChanged,
             settings = settings,
@@ -107,6 +112,7 @@ private fun WidgetStack(
     column: WidgetColumn,
     widgets: List<StandByWidgetType>,
     selectedWidget: StandByWidgetType?,
+    musicRequests: Flow<WidgetColumn>?,
     onActiveWidgetChanged: ((WidgetColumn, StandByWidgetType) -> Unit)?,
     settings: StandBySettings,
     nextAlarm: NextAlarmState,
@@ -118,6 +124,17 @@ private fun WidgetStack(
     val activeIndex = widgets.indexOf(activeWidget).coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = activeIndex, pageCount = { widgets.size })
     val onSelected by rememberUpdatedState(onActiveWidgetChanged)
+    val duration = motionMs(settings)
+
+    // Let the settled-page observer persist the selection after the animation.
+    LaunchedEffect(musicRequests, column, widgets, duration) {
+        musicRequests?.collectLatest { target ->
+            if (target == column) {
+                val index = widgets.indexOf(StandByWidgetType.MUSIC)
+                if (index >= 0) pagerState.openMusic(index, duration)
+            }
+        }
+    }
 
     // Restoring settings and reordering are not new user selections. In particular, do
     // not overwrite DataStore with the default page while its initial load is pending.

@@ -47,9 +47,9 @@ import com.mrbastim.standbymode.system.MusicRepository
 import com.mrbastim.standbymode.system.MusicState
 
 @Composable
-fun CompactMusicWidget() {
+fun CompactMusicWidget(fullScreen: Boolean = false) {
     if (LocalInspectionMode.current) {
-        MusicWidgetContent(MusicState(accessGranted = true))
+        MusicWidgetContent(MusicState(accessGranted = true), fullScreen = fullScreen)
         return
     }
     val context = LocalContext.current
@@ -57,6 +57,7 @@ fun CompactMusicWidget() {
     val state by repository.state.collectAsStateWithLifecycle(initialValue = MusicState())
     MusicWidgetContent(
         state = state,
+        fullScreen = fullScreen,
         onToggle = repository::togglePlayback,
         onPrevious = repository::previous,
         onNext = repository::next,
@@ -76,6 +77,7 @@ fun CompactMusicWidget() {
 @Composable
 private fun MusicWidgetContent(
     state: MusicState,
+    fullScreen: Boolean = false,
     onToggle: () -> Unit = {},
     onPrevious: () -> Unit = {},
     onNext: () -> Unit = {},
@@ -83,11 +85,9 @@ private fun MusicWidgetContent(
 ) {
     val theme = LocalStandByTheme.current
     BoxWithConstraints(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.Center) {
-        val artworkSize = (this.maxHeight.value * 0.30f).coerceIn(40f, 108f).dp
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        val artworkSize = if (fullScreen) minOf(maxHeight * 0.88f, maxWidth * 0.4f, 340.dp)
+        else (this.maxHeight.value * 0.30f).coerceIn(40f, 108f).dp
+        val artworkBlock: @Composable () -> Unit = {
             val artwork = state.artwork
             if (artwork != null) {
                 val bitmap = remember(artwork) { artwork.asImageBitmap() }
@@ -106,6 +106,8 @@ private fun MusicWidgetContent(
                     Text("♫", color = theme.accent, fontSize = 36.sp)
                 }
             }
+        }
+        val controls: @Composable () -> Unit = {
             Text(
                 text = when {
                     !state.accessGranted -> stringResource(R.string.widget_music)
@@ -113,7 +115,7 @@ private fun MusicWidgetContent(
                     else -> stringResource(R.string.music_nothing_playing)
                 },
                 color = theme.primary,
-                fontSize = 22.sp,
+                fontSize = if (fullScreen) 30.sp else 22.sp,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -126,7 +128,7 @@ private fun MusicWidgetContent(
                     else -> stringResource(R.string.music_start_in_player)
                 },
                 color = theme.secondary,
-                fontSize = 14.sp,
+                fontSize = if (fullScreen) 18.sp else 14.sp,
                 maxLines = if (state.hasSession) 1 else 3,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -163,6 +165,28 @@ private fun MusicWidgetContent(
                         onClick = onNext,
                     )
                 }
+            }
+        }
+        if (fullScreen) {
+            Row(
+                Modifier.fillMaxSize().padding(horizontal = maxWidth * 0.05f),
+                horizontalArrangement = Arrangement.spacedBy(32.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                artworkBlock()
+                Column(
+                    Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) { controls() }
+            }
+        } else {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                artworkBlock()
+                controls()
             }
         }
     }
