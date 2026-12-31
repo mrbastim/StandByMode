@@ -4,6 +4,20 @@
 
 All notable changes to StandByMode are documented here.
 
+## 1.3.3
+
+### Added
+
+- Configure Pomodoro focus and break lengths independently. The current interval keeps its duration.
+- Open a full-screen music player with artwork, track details and playback controls.
+
+### Changed
+
+- Keep StandBy in landscape while active, then restore the system orientation behavior on exit.
+- Tap the track in the status strip to jump to the music widget on the widgets page when available, or open the full-screen player.
+- Keep player artwork in place when track titles change and animate music shortcuts according to the selected motion setting.
+- Vertically center labels and values in settings rows.
+
 ## 1.2.1
 
 ### Fixed
